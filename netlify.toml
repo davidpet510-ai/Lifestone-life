@@ -37,6 +37,12 @@
   force = true
 
 [[redirects]]
+  from = "/ROADMAP.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
   from = "/README.md"
   to = "/404.html"
   status = 404

@@ -4,6 +4,12 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 
 ## Waiting on Lifestone
 
+- [ ] **Decide ownership first (meeting with Robert and Adam).** Agree in writing on:
+  - who owns Lifestone Life, and in what percentages
+  - David's role and pay: commission split, salary, and/or ownership for building the platform
+  - which licensed company the insurance business runs under, and who receives commissions (a life settlement license is not an insurance agency license, and Lifestone Settlements Inc. is currently dissolved)
+  - who pays the costs and owns the accounts (domain, Netlify, Supabase, Google Workspace, Quo, E&O), each with at least two admins
+  - the structure (a new LLC recommended) and who files it (the owners or their CPA)
 - [ ] **Make the business name official (recommended: a new LLC).** Confirm with your CPA.
   - Check the name is free on sunbiz.org, then form **"Lifestone Life Insurance, LLC"** (about $125). The legal name matches the public name, so no DBA or newspaper notice is needed.
   - Get a free EIN from the IRS for the LLC. It's needed for the bank account, the Lifestone Life Quo account and its texting registration, and commissions.

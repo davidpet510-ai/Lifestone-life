@@ -4,10 +4,13 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 
 ## Waiting on Lifestone
 
-- [ ] **Make the business name official.** First decide, with your CPA or attorney, whether it's a DBA under the existing licensed company or a new LLC (for example "Lifestone Life Insurance Agency, LLC"), which needs its own agency license.
-  - Register the fictitious name **"Lifestone Life Insurance"** (optionally also "Lifestone Life") at sunbiz.org, about $50 for 5 years. Florida requires a one-time newspaper notice in your county first.
-  - Add the name to your agency license with the Florida Department of Financial Services (MyProfile), or ask your IMO's licensing team for help.
-  - Update your E&O policy, carriers/IMO and bank with the name.
+- [ ] **Make the business name official (recommended: a new LLC).** Confirm with your CPA.
+  - Check the name is free on sunbiz.org, then form **"Lifestone Life Insurance, LLC"** (about $125). The legal name matches the public name, so no DBA or newspaper notice is needed.
+  - Get a free EIN from the IRS for the LLC. It's needed for the bank account, the Lifestone Life Quo account and its texting registration, and commissions.
+  - Register the agency with the Florida Department of Financial Services (an agency license or registration, depending on ownership); your IMO's licensing team can help.
+  - Update your E&O policy, carriers/IMO and bank with the LLC.
+  - **Every year, Jan 1–May 1:** file the Sunbiz annual report (about $139), or the state dissolves the LLC.
+  - Note for settlements: Lifestone Settlements Inc. was administratively dissolved on 09/27/2024 for a missing 2024 annual report. Robert should file a reinstatement on Sunbiz.
 - [ ] **Agency details for the footer and legal pages.** Send: legal agency name, Florida agency license number, and founding year (optional, for "Serving families since 19XX").
   - Claude then replaces `[AGENCY LEGAL NAME]` and `[AGENCY LICENSE #]` on every page.
 - [ ] **Privacy Policy and Terms review.** IMO/FMO compliance or a Florida insurance/TCPA attorney reviews `privacy.html`, `terms.html` and the consent checkbox text.

@@ -16,15 +16,17 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 - [ ] **Supabase settings.** Turn on leaked password protection, and set Email OTP expiration to 86400.
 - [ ] **Backups.** Upgrade Supabase to Pro (daily backups) before real client data.
 - [ ] **Team.** Invite agents from the CRM's Team page.
-- [ ] **Phone numbers (decided structure).** Two numbers in the same Quo account, each with its own greeting:
-  - **Lifestone Settlements:** the office landline (954) 933-2412, ringing the office staff, with a "Thank you for calling Lifestone Settlements…" greeting. It stays on the existing settlements Google profile. Porting the landline into Quo is optional and can happen anytime.
-  - **Lifestone Life Insurance:** a new local number (954/754) in Quo, ringing David (and later other agents), with a "Thank you for calling Lifestone Life Insurance…" greeting. Register the caller ID name as "Lifestone Life Insurance". Use this number on lifestonelife.com and the Google Business Profile, and call and text Life leads from it.
-  - Each greeting can offer "press 9" to transfer to the other company.
-  - Start the business-texting (A2P 10DLC) registration for the new number.
-  - Send Claude the new number. Claude replaces (954) 205-6233, a coworker's number, everywhere on the site, and writes both greeting scripts.
-- [ ] **Quo + CRM connection.** In Quo go to Settings → API, generate a key named "Lifestone CRM", and add it in Netlify as `QUO_API_KEY` (marked secret). Then Claude builds:
+- [ ] **Phone numbers (decided structure).** Lifestone Life Insurance gets its own Quo account, separate from settlements:
+  - **Settlements (no change):** the office landline (954) 933-2412 and David's (754) 354-2480 stay in the coworker's existing Quo account, for settlement and HubSpot leads only.
+  - **New Quo account "Lifestone Life Insurance",** with David as owner. Reasons: a separate business with its own texting registration, caller ID and billing, settlement data kept private from insurance agents, and a CRM key that can only see Life data.
+  - **Main number** (local 954/754): on lifestonelife.com and the Google Business Profile, ringing the whole team, with its own "Thank you for calling Lifestone Life Insurance…" greeting. Caller ID name "Lifestone Life Insurance".
+  - **Each agent gets a seat with their own number** for calling and texting their assigned leads. Numbers stay with the company when an agent leaves.
+  - Rule: anyone who came in through a Lifestone Life form is contacted from a Life number, never from a settlement number.
+  - Complete business-texting (A2P 10DLC) registration under Lifestone Life's legal name and tax ID.
+  - Send Claude the main number. Claude replaces (954) 205-6233, a coworker's number, everywhere on the site, and writes the greeting.
+- [ ] **Quo + CRM connection.** In the Lifestone Life Quo account go to Settings → API, generate a key named "Lifestone CRM", and add it in Netlify as `QUO_API_KEY` (marked secret). Then Claude builds:
   - New website leads become Quo contacts, with the company set to "Lifestone Life".
-  - Calls and texts on the Lifestone Life number log automatically on the matching lead in the CRM.
+  - Calls and texts on the Lifestone Life numbers (main and each agent's) log automatically on the matching lead, under the right agent.
 - [ ] **Live test.** Submit a quote on your phone, confirm it reaches the CRM (and the alert arrives), then archive it as "Duplicate / test."
 
 ## Recommended after launch

@@ -4,6 +4,10 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 
 ## Waiting on Lifestone
 
+- [ ] **Make the business name official.** First decide, with your CPA or attorney, whether it's a DBA under the existing licensed company or a new LLC (for example "Lifestone Life Insurance Agency, LLC"), which needs its own agency license.
+  - Register the fictitious name **"Lifestone Life Insurance"** (optionally also "Lifestone Life") at sunbiz.org, about $50 for 5 years. Florida requires a one-time newspaper notice in your county first.
+  - Add the name to your agency license with the Florida Department of Financial Services (MyProfile), or ask your IMO's licensing team for help.
+  - Update your E&O policy, carriers/IMO and bank with the name.
 - [ ] **Agency details for the footer and legal pages.** Send: legal agency name, Florida agency license number, and founding year (optional, for "Serving families since 19XX").
   - Claude then replaces `[AGENCY LEGAL NAME]` and `[AGENCY LICENSE #]` on every page.
 - [ ] **Privacy Policy and Terms review.** IMO/FMO compliance or a Florida insurance/TCPA attorney reviews `privacy.html`, `terms.html` and the consent checkbox text.

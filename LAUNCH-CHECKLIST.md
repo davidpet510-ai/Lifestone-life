@@ -22,7 +22,7 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 
 - [ ] Ad conversion tracking (Google Ads / Meta) on the thank-you page. The privacy policy must mention it.
 - [ ] Google Business Profile and Google Search Console (submit `https://lifestonelife.com/sitemap.xml`).
-- [ ] Use an @lifestonelife.com email instead of policies@lifestonesettlements.com.
+- [x] Use an @lifestonelife.com email: policies@lifestonelife.com (david@lifestonelife.com is an alias)
 - [ ] Add real reviews and the carriers you're appointed with (carriers usually require advertising approval first).
 
 ## Done

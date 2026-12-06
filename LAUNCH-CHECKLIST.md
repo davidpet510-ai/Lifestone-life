@@ -16,6 +16,16 @@ What's left before lifestonelife.com is fully live. When an item is done, tell C
 - [ ] **Supabase settings.** Turn on leaked password protection, and set Email OTP expiration to 86400.
 - [ ] **Backups.** Upgrade Supabase to Pro (daily backups) before real client data.
 - [ ] **Team.** Invite agents from the CRM's Team page.
+- [ ] **Phone: office landline with a Quo phone menu.** Decided: the website shows the office landline, and the landline moves ("ports") into Quo with a menu.
+  - Send Claude the landline number. Claude replaces (954) 205-6233, a coworker's number, everywhere on the site.
+  - Confirm your Quo plan includes phone menus (Quo's help center says the Business plan or higher).
+  - Port the landline into Quo. You need the current carrier's account number, the transfer PIN, the name and address on the account, and a recent bill. Keep the old service active until Quo confirms the port is finished.
+  - Set up the menu: 1 = Life settlements (office), 2 = Life insurance (David), 0 = front desk, plus after-hours voicemail. Claude can write the greeting script.
+  - Office greeting and routing script: "Thank you for calling Lifestone…" Staff transfer life insurance callers and don't discuss coverage or price.
+- [ ] **Quo + CRM connection.** In Quo go to Settings → API, generate a key named "Lifestone CRM", and add it in Netlify as `QUO_API_KEY` (marked secret). Then Claude builds:
+  - New website leads become Quo contacts, with the company set to "Lifestone Life".
+  - Calls and texts with Lifestone Life leads (David's number (754) 354-2480 and menu option 2) log automatically on the lead in the CRM.
+  - Before sending life insurance texts from (754) 354-2480, update its business-texting registration in Quo.
 - [ ] **Live test.** Submit a quote on your phone, confirm it reaches the CRM (and the alert arrives), then archive it as "Duplicate / test."
 
 ## Recommended after launch

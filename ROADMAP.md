@@ -84,6 +84,12 @@ How each page gets the right visitors:
 - **Google Business Profile posts:** link to whichever page fits the post.
 - **Later, ads:** each ad goes to its matching page, never the homepage.
 
+Website upgrades (when ready):
+- [ ] **Carrier logo strip** ("We compare policies from top-rated carriers"). David sends the list of appointed carriers (only those available in the states served) and the IMO's approved logo pack, and checks which carriers allow logo use. Claude builds a scrolling strip (it pauses on hover and stays still for people whose device asks for less motion), with a trademark/no-endorsement note.
+- [ ] **Instant price estimate** after the quiz, using a multi-carrier quoting tool (ask the IMO, e.g. Compulife).
+- [ ] **Self-booking:** callers pick their own call time on the thank-you page.
+- [ ] **E-signature applications** sent by the agent after recommending a carrier.
+
 Website SEO checklist (Claude):
 - [x] Sitemap, robots.txt, canonical tags, business details and FAQ markup for Google
 - [ ] Unique title, description and FAQ markup for each new page

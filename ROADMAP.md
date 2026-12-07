@@ -27,6 +27,8 @@ Day-to-day launch items (alerts, legal review, backups) live in `LAUNCH-CHECKLIS
 
 ## Phase 2: Reactivate the past settlement database
 
+**Expectation:** many settlement prospects are "done" with life insurance, so treat this as a low-cost test, not the main engine. The best fits are final expense after selling a big policy, term policies near expiry or their conversion deadline, and family members. Run one email and mail campaign, measure it, and move on.
+
 **Why this is easier now.** With Lifestone Life Insurance as a DBA of Lifestone Settlements Inc., it's the **same legal company** those people agreed to be contacted by. Confirm with your compliance reviewer before sending:
   - [ ] **Get the exact consent wording** the settlement forms used, and send it to the reviewer (and Claude).
     - Likely OK: it allowed calls and texts, including automated or marketing messages, from Lifestone Settlements.
@@ -62,6 +64,75 @@ Day-to-day launch items (alerts, legal review, backups) live in `LAUNCH-CHECKLIS
 - [ ] A personal letter or postcard from the family agency ("Lifestone now helps with life insurance") with a tracked QR code to the term conversion or policy review page. Claude drafts it and makes the QR code. Mail isn't covered by the texting and calling laws, and older audiences respond well.
 
 **Measure:** opens, clicks, policy review requests, appointments and policies placed from the `settlement-db` tag (the CRM's Reports → By channel).
+
+## Phase 2B: Organic growth engine (the main engine)
+
+Pick a focus and stay consistent. Organic growth costs time, not money, and usually takes 3–6 months to build momentum.
+
+**Niche (choose one to lead with)**
+- [ ] Decide the lead niche. Recommended: **seniors / final expense and policy reviews** (it fits the settlement experience). Second choice: **new homeowners / mortgage protection**. If anyone on the team is bilingual, **Spanish-speaking families** is underserved and very referral-driven.
+
+**Settlement pipeline → Lifestone Life (weekly, ongoing)**
+- [ ] With Robert: every new settlement inquiry that doesn't qualify is asked, "Would you like a free review with our life insurance team?" A yes creates a consented Lifestone Life lead.
+- [ ] Settlement clients after funding: offer a final expense review.
+- [ ] Claude builds a "Send to Lifestone Life" step (or form) so the settlement team can pass these leads straight into the CRM, tagged `settlement-referral`, with results tracked in Reports.
+
+**Short-form video (biggest organic channel for agents today)**
+- [ ] Set up business profiles on TikTok, Instagram, YouTube (Shorts) and a Facebook Page, all named "Lifestone Life Insurance" and linking to lifestonelife.com.
+- [ ] Post 3–5 short educational videos a week (30–60 seconds, filmed on your phone). Education, not hype; accurate claims; no carrier names or prices without approval.
+- [ ] Every video ends with "Free review: lifestonelife.com" or "DM me REVIEW".
+- [ ] Claude writes scripts in batches of 10. The idea bank is below.
+
+**Client referrals and retention**
+- [ ] At every policy delivery: thank the client, ask for a Google review, and ask "Who else in your family should have this checked?"
+- [ ] Use the CRM's "Coming up" panel for birthday and policy-anniversary check-ins, and do a yearly review with every client.
+- [ ] Claude adds CRM templates for the delivery thank-you, review request, referral ask, birthday and annual review.
+
+**Community and local**
+- [ ] Join the chamber of commerce and one networking group (e.g. BNI).
+- [ ] Give one free "Protect your family" talk a month (church, senior center, community center, local employer).
+- [ ] Be helpful (not salesy) in local Facebook groups, and answer questions on Reddit (r/LifeInsurance) and Quora.
+- [ ] Local press pitch: "Third-generation Lighthouse Point family business expands into life insurance." Claude drafts it.
+
+**LinkedIn**
+- [ ] Update your profile (headline, About, license, experience) and post the license announcement. Claude wrote drafts.
+- [ ] Create a LinkedIn Company Page for "Lifestone Life Insurance" once the DBA is registered.
+- [ ] Post once a week: a tip, a story, or a myth busted.
+
+**Optional: a starter lead test while organic builds**
+- [ ] Buy a small batch (25–50) of **exclusive** final expense or mortgage protection leads, from vendors that provide proof of consent (TrustedForm or Jornaya certificates). Tag them `bought-[vendor]` in the CRM and track cost per policy.
+
+**Video idea bank (first 30)**
+1. What happens to your mortgage if you die?
+2. Can you get life insurance at 70? At 80?
+3. Term vs whole life in 60 seconds
+4. The term conversion deadline nobody tells you about
+5. Why your work life insurance probably isn't enough
+6. How much life insurance do you actually need? (the quick math)
+7. What is final expense insurance?
+8. What a funeral really costs in Florida
+9. 3 mistakes I see on old life insurance policies
+10. Never cancel your old policy before this happens
+11. Do you need a medical exam? (not always)
+12. What "guaranteed issue" really means
+13. Can you sell your life insurance policy? (yes: life settlements explained)
+14. Who should be your beneficiary? (and who shouldn't)
+15. Why naming a minor as beneficiary causes problems
+16. Life insurance for stay-at-home parents
+17. Mortgage protection explained
+18. What is universal life insurance, simply?
+19. Is whole life ever worth it?
+20. Smokers: how it affects your price (and quitting)
+21. How to check if a deceased parent had a policy
+22. What to do when your term policy is about to end
+23. Life insurance for small business owners
+24. Myth: "I'm young, I don't need it"
+25. Myth: "Life insurance is too expensive"
+26. How an independent agent shops many carriers for you
+27. A day in the life of a third-generation insurance family
+28. Questions to ask before you buy any policy
+29. What happens if you miss a payment (grace periods)
+30. Your policy review checklist (comment REVIEW)
 
 ## Phase 3: Landing pages + SEO (Claude builds, you review)
 
@@ -105,6 +176,15 @@ Website SEO checklist (Claude):
 - [ ] Post on Google Business Profile weekly (a tip, a photo, an update).
 - [ ] Add real testimonials to the site once you have permission (Claude adds them).
 - [ ] Get listed in directories: Better Business Bureau, Yelp, the Chamber of Commerce, and your IMO's agent locator.
+
+## Phase 4B: Team building (after about 6 months of personal production)
+
+- [ ] **Know your numbers first** (CRM Reports): cost per lead, contact rate, close rate, average annual premium, chargeback rate, and policies per week by lead source.
+- [ ] **Ask the IMO:** your contract level and how to move up, the level for agents under you (your override is the gap), who covers chargebacks and agent debt, the release policy, and whether they have lead programs or recruiting support.
+- [ ] Build a **small, quality team (2–5 agents)**. The edge to recruit with: "we provide warm leads" (settlement referrals, database responses, inbound from video and Google), not "buy your own".
+- [ ] For each agent: training, scripts, compliance basics, a Quo number, a CRM login, and weekly reviews of their numbers.
+- [ ] Then scale with a vetted lead program: exclusive leads with proof of consent, bought through the agency at negotiated rates, or company-funded in exchange for a larger commission share.
+- [ ] Put agent agreements in writing (commission splits, lead costs, chargebacks, who owns the book).
 
 ## Phase 5: Paid ads (later)
 

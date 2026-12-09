@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   // Each question: the answers a visitor can tap. `when` hides a question that doesn't apply.
   var QUESTIONS = [
-    { key: 'goal', ask: 'Hi, I’m Rook. I’ll help you find the right coverage in about a minute. What would you like your life insurance to do?',
+    { key: 'goal', short: 'What they want coverage to do', ask: 'Hi, I’m Rook. I’ll help you find the right coverage in about a minute. What would you like your life insurance to do?',
       options: [
         ['income', 'Replace my income for my family'],
         ['mortgage', 'Pay off my mortgage'],
@@ -18,15 +18,15 @@
         ['legacy', 'Leave money to loved ones'],
         ['not_sure', 'I’m not sure yet']
       ] },
-    { key: 'age', ask: 'Got it. How old are you?',
+    { key: 'age', short: 'Age', ask: 'Got it. How old are you?',
       options: [['u30', 'Under 30'], ['30s', '30–39'], ['40s', '40–49'], ['50s', '50–59'], ['60s', '60–69'], ['70p', '70+']] },
-    { key: 'family', ask: 'Who depends on you financially?', when: function (a) { return a.goal !== 'final'; },
+    { key: 'family', short: 'Who depends on them', ask: 'Who depends on you financially?', when: function (a) { return a.goal !== 'final'; },
       options: [['partner', 'My spouse or partner'], ['kids', 'My kids'], ['both', 'Spouse and kids'], ['none', 'No one right now']] },
-    { key: 'income', ask: 'Roughly how much do you earn a year?', when: function (a) { return a.goal !== 'final'; },
+    { key: 'income', short: 'Yearly income', ask: 'Roughly how much do you earn a year?', when: function (a) { return a.goal !== 'final'; },
       options: [['u40', 'Under $40k'], ['40_75', '$40k–75k'], ['75_125', '$75k–125k'], ['125_200', '$125k–200k'], ['200p', '$200k+'], ['skip', 'Rather not say']] },
-    { key: 'debt', ask: 'Any mortgage or big debts left to pay?', when: function (a) { return a.goal !== 'final'; },
+    { key: 'debt', short: 'Mortgage or big debts', ask: 'Any mortgage or big debts left to pay?', when: function (a) { return a.goal !== 'final'; },
       options: [['none', 'None'], ['u100', 'Under $100k'], ['100_300', '$100k–300k'], ['300_500', '$300k–500k'], ['500p', '$500k+']] },
-    { key: 'amount', ask: 'About how much would you like to leave for final expenses?', when: function (a) { return a.goal === 'final'; },
+    { key: 'amount', short: 'Final expense amount', ask: 'About how much would you like to leave for final expenses?', when: function (a) { return a.goal === 'final'; },
       options: [['10000', '$10,000'], ['15000', '$15,000'], ['25000', '$25,000'], ['unsure', 'Not sure']] }
   ];
 

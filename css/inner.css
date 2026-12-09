@@ -14,7 +14,10 @@
 .panel .lead b{color:var(--ink)}
 .note{font-size:14px;color:var(--muted);margin-top:18px}
 .note a{color:var(--ink);font-weight:600;border-bottom:1px solid var(--amber)}
-.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.btns{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:24px}
+.btns .go,.c .btns .go{margin:0}
+.btn-line,.btns .go{height:50px}
+.nw{white-space:nowrap}
 .btn-line{border:1px solid var(--line);border-radius:12px;padding:13px 20px;font-weight:700;font-size:15px;color:var(--ink);display:inline-flex;align-items:center}
 .btn-line:hover{border-color:#C9CFD9}
 /* radio choices that look like the homepage chips */

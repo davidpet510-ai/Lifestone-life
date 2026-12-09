@@ -37,6 +37,26 @@
   }
   function getVisit() { return read('localStorage', 'lq_visit') || {}; }
 
+  // ---------- what the visitor did on the site ----------
+  // A short activity list (pages, Rook answers, FAQ opened, phone tapped...) kept 30 days in this
+  // browser and sent along with their request, so the agent can see it in the CRM. No typed text,
+  // health details or form contents go in here.
+  var J_KEY = 'lq_journey', J_MAX = 60, J_DAYS = 30;
+  function getJourney() {
+    var cutoff = Date.now() - J_DAYS * 86400000;
+    return (read('localStorage', J_KEY) || []).filter(function (x) { return x && x.t > cutoff; });
+  }
+  function track(e, d) {
+    var j = getJourney(), last = j[j.length - 1];
+    d = String(d || '').slice(0, 140);
+    if (last && last.e === e && last.d === d && Date.now() - last.t < 3000) return; // ignore double clicks
+    j.push({ t: Date.now(), e: String(e).slice(0, 20), d: d });
+    write('localStorage', J_KEY, j.slice(-J_MAX));
+  }
+  // What Rook asked, what they answered, and what Rook suggested (for this visit).
+  function getRook() { return read('sessionStorage', 'lq_rook'); }
+  function setRook(v) { write('sessionStorage', 'lq_rook', v); }
+
   // ---------- sending ----------
   function post(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -48,7 +68,15 @@
     body.utm = body.utm || getUtm();
     body.page = body.page || location.pathname;
     body.visit = body.visit || getVisit();
-    return post(url, body).catch(function () { return post(url, body); }).catch(function () {
+    if (body.action === 'create') {
+      body.journey = body.journey || getJourney();
+      body.rook = body.rook || getRook() || undefined;
+    }
+    return post(url, body).catch(function () { return post(url, body); }).then(function (res) {
+      // Sent: start a fresh activity list, so a later request from this browser only shows what's new.
+      if (body.action === 'create') { drop('localStorage', J_KEY); drop('sessionStorage', 'lq_rook'); }
+      return res;
+    }).catch(function () {
       var q = read('localStorage', 'lq_queue') || [];
       q.push({ url: url, body: body, at: Date.now() });
       write('localStorage', 'lq_queue', q.slice(-20));
@@ -231,6 +259,18 @@
 
   captureUtm();
   captureVisit();
+  // Every page view, plus a few clicks worth knowing about.
+  track('page', /^\/(index\.html)?$/.test(location.pathname) ? 'Homepage' : (document.title || location.pathname).replace(/\s+[–-]\s+Rook Life$/, ''));
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="tel:"], [data-track]');
+    if (!a) return;
+    if (a.hasAttribute('data-track')) track('click', a.getAttribute('data-track'));
+    else track('call', 'Tapped the phone number');
+  });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d.tagName === 'DETAILS' && d.open) { var sm = d.querySelector('summary'); if (sm) track('faq', 'Opened FAQ: ' + sm.textContent.trim()); }
+  }, true);
   flushQueue();
 
   window.RookQuote = {
@@ -238,6 +278,7 @@
     getLead: function () { return read('sessionStorage', 'lq_lead'); },
     setLead: function (v) { write('sessionStorage', 'lq_lead', v); },
     getPartial: function () { return read('sessionStorage', 'lq_partial'); },
+    track: track, getRook: getRook, setRook: setRook,
     consentRecord: consentRecord, CONSENT_TEXT: CONSENT_TEXT,
     validPhone: validPhone, validEmail: validEmail
   };

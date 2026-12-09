@@ -1264,6 +1264,33 @@
     var reload = function (opt) { return showLead(id, Object.assign({ quiet: true }, opt || {})); };
     var openStage = S.group(l.status) === 'inbox' || S.group(l.status) === 'working';
 
+    // What they told Rook (the homepage coverage guide) and what Rook suggested.
+    function rookPanel(r) {
+      if (!r || typeof r !== 'object') return '';
+      var s = r.suggestion, answers = r.answers || [];
+      var amt = s ? (s.coverage_low && s.coverage_low !== s.coverage_high ? money(s.coverage_low) + ' – ' + money(s.coverage_high) : money(s.coverage_high)) : '';
+      return '<section class="panel span2 rook-panel"><div class="panel-head"><h2>Talked with Rook</h2><span class="rook-tag">' +
+        (r.typed ? 'Typed their own question' : 'Guided chat') + '</span></div>' +
+        (answers.length ? '<ol class="rook-qa">' + answers.map(function (x) { return '<li><span>' + esc(x.q) + '</span><b>' + esc(x.a) + '</b></li>'; }).join('') + '</ol>'
+          : r.typed ? '<p class="muted">They described their situation in their own words. For privacy, their words aren’t saved; Rook’s answer is below.</p>' : '') +
+        (s ? '<div class="rook-sug"><p class="rook-lab">Rook suggested</p><p class="rook-big">' + (amt ? '<b>' + esc(amt) + '</b>' : '') + (s.product_label ? '<b>' + esc(s.product_label) + '</b>' : '') + '</p>' +
+          ((s.reasons || []).length ? '<ul>' + s.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '') +
+        (r.note ? '<blockquote class="rook-note">' + esc(r.note) + '<small>' + (r.ai ? 'Rook’s personal note (written by AI)' : 'Rook’s note') + '</small></blockquote>' : '') +
+        '</section>';
+    }
+    // Everything worth knowing they did on the site before sending their request, oldest first.
+    function journeyPanel(list) {
+      if (!Array.isArray(list) || !list.length) return '';
+      var lastDay = '';
+      return '<section class="panel span2"><div class="panel-head"><h2>Activity on the site</h2><span class="muted">' + plural(list.length, 'step') + '</span></div><ol class="journey">' +
+        list.map(function (x) {
+          var t = new Date(x.at), day = t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          var head = day !== lastDay ? '<li class="j-day">' + esc(day) + '</li>' : '';
+          lastDay = day;
+          return head + '<li class="j-' + esc(x.e) + '"><time>' + esc(t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</time><span>' + esc(x.d) + '</span></li>';
+        }).join('') + '</ol></section>';
+    }
+
     function rows(list) {
       var out = list.filter(function (x) { return x[1] !== '' && x[1] != null; });
       return out.length ? '<dl>' + out.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (x[2] ? x[1] : esc(x[1])) + '</dd>'; }).join('') + '</dl>' : '<p class="muted">Nothing recorded.</p>';
@@ -1304,6 +1331,7 @@
       '<section class="panel span2"><div class="panel-head"><h2>Policies</h2><button class="btn btn-ghost btn-sm" type="button" id="add-pol">Add policy</button></div>' +
       (pols.length ? '<ul class="pol-list">' + pols.map(policyCard).join('') + '</ul>'
         : '<p class="muted">No policies yet. When ' + esc(l.first_name) + ' applies, add the policy here to track underwriting, the premium and your commission.</p>') + '</section>' +
+      rookPanel(d.rook) +
       '<section class="panel"><h2>Contact</h2>' + rows([
         ['Phone', tel ? (dnc ? esc(fmtPhone(l.phone)) : '<a href="tel:+1' + esc(tel) + '">' + esc(fmtPhone(l.phone)) + '</a>') : esc(l.phone), true],
         ['Email', l.email ? (dnc ? esc(l.email) : '<a href="mailto:' + esc(l.email) + '">' + esc(l.email) + '</a>') : '', true],
@@ -1329,6 +1357,7 @@
         ['Submitted on', SOURCE_NAMES[l.source] || l.source], ['Ad source', u.utm_source], ['Medium', u.utm_medium], ['Campaign', u.utm_campaign],
         ['Ad term', u.utm_term], ['Ad content', u.utm_content], ['Google click ID', d.gclid ? 'Yes' : ''], ['Facebook click ID', d.fbclid ? 'Yes' : '']
       ]) + '</section>' +
+      journeyPanel(d.journey) +
       '</div>' +
 
       '<div class="lead-side">' +

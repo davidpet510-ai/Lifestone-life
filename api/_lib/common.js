@@ -49,7 +49,7 @@ function json(status, body) {
 function parseBody(event) {
   if (event.httpMethod !== 'POST') return { error: json(405, { ok: false, error: 'Method not allowed' }) };
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body || '';
-  if (raw.length > 20000) return { error: json(413, { ok: false, error: 'Too large' }) };
+  if (raw.length > 60000) return { error: json(413, { ok: false, error: 'Too large' }) };
   try { return { body: JSON.parse(raw) || {} }; } catch (e) { return { error: json(400, { ok: false, error: 'Bad JSON' }) }; }
 }
 

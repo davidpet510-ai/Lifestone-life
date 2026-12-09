@@ -28,11 +28,13 @@
     count.textContent = 'Step ' + (i + 1) + ' of ' + n;
     bar.style.width = ((i + 1) / n * 100) + '%';
     if (started && !quote.hidden) form.scrollIntoView({ behavior: behavior, block: 'start' });
+    if (started) { var q = form.querySelectorAll('[data-lq-step]')[i].querySelector('[data-lq-focus]'); RookQuote.track('quote', 'Quote form: ' + (q ? q.textContent.trim() : 'step ' + (i + 1))); }
     started = true;
   } });
 
-  function openQuote(scroll) {
+  function openQuote(scroll, why) {
     var wasHidden = quote.hidden;
+    if (wasHidden && why !== false) RookQuote.track('quote', why || 'Opened the quote form');
     quote.hidden = false;
     document.getElementById('or-line').hidden = true;
     if (scroll !== false) quote.scrollIntoView({ behavior: wasHidden ? 'auto' : behavior, block: 'start' });
@@ -131,6 +133,7 @@
     answers[q.key] = o[0];
     opts.textContent = '';
     mine(o[1]);
+    RookQuote.track('rook', 'Rook: ' + q.short + ' → ' + o[1]);
     reset.hidden = false;
     var nq = R.next(answers);
     if (nq) after(PAUSE, function () { ask(nq); });
@@ -149,6 +152,7 @@
     var acts = el(card, 'div', null, 'acts');
     var go = el(acts, 'button', 'Get my real quotes', 'a1'); go.type = 'button';
     var talk = el(acts, 'a', 'Have an agent call me', 'a2'); talk.href = 'agent-callback.html';
+    talk.setAttribute('data-track', 'Clicked “Have an agent call me” on Rook’s suggestion');
     el(card, 'p', 'An educational estimate, not a quote or offer of coverage. Your licensed agent confirms the right amount, and the insurance company sets final rates.', 'fine');
     go.addEventListener('click', function () { useSuggestion(a); });
     return card;
@@ -170,14 +174,19 @@
     el(summary, 'span', 'Suggested by Rook:');
     el(summary, 'b', [range(a), a.product_label].filter(Boolean).join(' · '));
     summary.hidden = false;
+    var why = 'Clicked “Get my real quotes” (form filled in from Rook’s suggestion)';
+    RookQuote.track('quote', why);
     quiz.goToFirstIncomplete();
-    openQuote();
+    openQuote(true, false);
   }
 
   // All questions answered: the suggestion appears now; Rook's personal note follows.
   function finish() {
     var s = R.suggest(answers), mineRun = run;
     busy = true;
+    var convo = R.QUESTIONS.filter(function (q) { return answers[q.key]; }).map(function (q) { return { q: q.short, a: R.label(q.key, answers[q.key]) }; });
+    RookQuote.setRook({ answers: convo, suggestion: s, note: '', ai: false, typed: false });
+    RookQuote.track('rook', 'Rook suggested ' + [range(s), s.product_label].filter(Boolean).join(' · '));
     after(PAUSE, function () {
       say('Here’s what I’d suggest as a starting point:');
       card(botRow(false), s);
@@ -189,6 +198,7 @@
         .catch(function () { return {}; })
         .then(function (j) {
           var note = (j && j.ok && j.answer && j.answer.reply) || R.summary(answers, s);
+          if (mineRun === run) RookQuote.setRook({ answers: convo, suggestion: s, note: note, ai: !!(j && j.ai), typed: false });
           // Keep the dots up briefly so the note doesn't pop in on top of the card.
           setTimeout(function () {
             dots.remove(); busy = false;
@@ -204,7 +214,7 @@
     log.textContent = ''; opts.textContent = ''; reset.hidden = true; showMsg('');
     ask(R.QUESTIONS[0]);
   }
-  reset.addEventListener('click', function () { start(); });
+  reset.addEventListener('click', function () { RookQuote.track('rook', 'Started over with Rook'); start(); });
   start();
 
   // ---------- typed question (optional) ----------
@@ -223,6 +233,7 @@
     showMsg('');
     run++; busy = true; opts.textContent = ''; reset.hidden = false;
     mine(value);
+    RookQuote.track('rook', 'Typed their own question to Rook (their words aren’t saved)');
     text.value = ''; askForm.hidden = true; toggle.setAttribute('aria-expanded', 'false');
     var dots = typing(), mineRun = run;
     fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: value, hp: askForm.querySelector('[name="hp"]').value }) })
@@ -231,7 +242,12 @@
       .then(function (j) {
         dots.remove(); busy = false;
         if (mineRun !== run) return;
-        if (j.ok && j.answer) { say(j.answer.reply); card(botRow(false), j.answer); keepInView(); return; }
+        if (j.ok && j.answer) {
+          say(j.answer.reply); card(botRow(false), j.answer); keepInView();
+          RookQuote.setRook({ answers: [], suggestion: j.answer, note: j.answer.reply, ai: true, typed: true });
+          RookQuote.track('rook', 'Rook suggested ' + [range(j.answer), j.answer.product_label].filter(Boolean).join(' · '));
+          return;
+        }
         if (j.ok && j.offTopic) { say(j.reply || 'Tell me a little about who depends on you and what you’d like to protect.'); return; }
         if (j.status === 400 && j.error) { say(j.error); return; }
         say('Let’s do it the quick way instead. Tap an answer below.');

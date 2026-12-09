@@ -75,6 +75,12 @@ async function create(body) {
   if (visit.landing) details.landing = C.clean(visit.landing, 300);
   if (Number(visit.at) > 0 && Number(visit.at) <= Date.now()) details.first_visit = new Date(Number(visit.at)).toISOString();
   if (body.startedIn) details.started_in = C.clean(body.startedIn, 60);
+  // What they told Rook and what Rook suggested (multiple-choice answers only; typed words are never sent).
+  const rook = cleanRook(body.rook);
+  if (rook) details.rook = rook;
+  // What they did on the site before asking (pages, Rook steps, FAQ opened, phone tapped...).
+  const journey = cleanJourney(body.journey);
+  if (journey.length) details.journey = journey;
   if (body.review && typeof body.review === 'object') {
     details.review = {};
     for (const [k, v] of Object.entries(body.review).slice(0, 12)) details.review[C.clean(k, 30)] = C.clean(String(v), 120);
@@ -106,6 +112,36 @@ async function create(body) {
   console.log('lead created', { id: lead.id, source });
   await alerts.newLead(await db.activeAdmins(), lead);
   return C.json(200, { ok: true, itemId: lead.id, token: C.sign(lead.id) });
+}
+
+function cleanRook(r) {
+  if (!r || typeof r !== 'object') return null;
+  const num = (n) => Math.min(Math.max(Math.round(Number(n) || 0), 0), 100000000);
+  const sug = r.suggestion && typeof r.suggestion === 'object' ? r.suggestion : null;
+  const out = {
+    answers: (Array.isArray(r.answers) ? r.answers : []).slice(0, 10)
+      .map((x) => ({ q: C.clean(x && x.q, 80), a: C.clean(x && x.a, 80) })).filter((x) => x.q && x.a),
+    suggestion: sug ? {
+      coverage_low: num(sug.coverage_low), coverage_high: num(sug.coverage_high),
+      product_label: C.clean(sug.product_label, 40),
+      reasons: (Array.isArray(sug.reasons) ? sug.reasons : []).slice(0, 3).map((x) => C.clean(x, 80)).filter(Boolean)
+    } : null,
+    note: C.clean(r.note, 600),
+    ai: r.ai === true,
+    typed: r.typed === true
+  };
+  return out.answers.length || out.suggestion ? out : null;
+}
+
+function cleanJourney(list) {
+  if (!Array.isArray(list)) return [];
+  const now = Date.now();
+  return list.slice(-60).map((x) => {
+    const t = Number(x && x.t);
+    if (!(t > now - 31 * 86400000 && t <= now + 60000)) return null;
+    const e = C.clean(x.e, 20), d = C.clean(x.d, 140);
+    return e && d ? { at: new Date(t).toISOString(), e, d } : null;
+  }).filter(Boolean);
 }
 
 async function update(body) {

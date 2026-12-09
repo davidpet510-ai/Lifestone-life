@@ -1,12 +1,17 @@
-# Lifestone Life website
+# Rook Life website
 
-Static site hosted on Netlify. No build step. Lead handling runs in Netlify Functions.
+Static site hosted on Vercel. No build step. Lead handling runs in Vercel Functions (`api/`).
+
+- `api/lead.js`, `api/admin.js`, `api/task-reminders.js`: thin Vercel wrappers. The logic lives in `api/_handlers/`, shared helpers in `api/_lib/` (files starting with `_` are never published or turned into endpoints).
+- `api/ask.js`: **Ask Rook**, the homepage AI coverage suggestion (Claude). Needs `ANTHROPIC_API_KEY`; without it the homepage simply opens the quote form.
+- `vercel.json`: redirects, security headers, and the every-15-minutes task reminder schedule.
+- `.vercelignore`: keeps notes (`*.md`) and `supabase/` off the website.
 
 ## Pages
 
 | Page | File |
 |---|---|
-| Homepage + quote quiz | [index.html](index.html) |
+| Homepage: Ask Rook + quote form | [index.html](index.html), [css/home.css](css/home.css), [js/home.js](js/home.js) |
 | Agent callback | [agent-callback.html](agent-callback.html) |
 | Thank you (`?path=agent`, `?path=review`) | [thank-you.html](thank-you.html) |
 | Free Policy Review | [policy-review.html](policy-review.html) |
@@ -19,17 +24,18 @@ Static site hosted on Netlify. No build step. Lead handling runs in Netlify Func
 
 Every lead is handled by a licensed agent. There is no online application.
 
-1. The quiz (hero card or `#quote` form) saves the lead **first**, through `/.netlify/functions/lead`, into the Lifestone CRM.
-2. The visitor goes to `agent-callback.html` to pick a good time to call, then `thank-you.html?path=agent`.
-3. If the function can't be reached, the browser keeps the lead and retries on the next page load.
-4. Admins get an email and/or text for every new lead.
+1. Optional: the visitor describes their situation to **Ask Rook** (`/api/ask`), which suggests a coverage type and amount. What they type is not saved; only the suggestion pre-fills the form.
+2. The quote form (`#quote`) saves the lead **first**, through `/api/lead`, into the Rook Life CRM. (Old `/.netlify/functions/*` addresses still work through a rewrite.)
+3. The visitor goes to `agent-callback.html` to pick a good time to call, then `thank-you.html?path=agent`.
+4. If the function can't be reached, the browser keeps the lead and retries on the next page load.
+5. Admins get an email and/or text for every new lead.
 
 SSN, bank and card details are never collected on this site, and the quiz asks no health questions.
 Old links to `/apply.html` redirect to the callback page.
 
-## Lifestone CRM (`/admin`)
+## Rook Life CRM (`/admin`)
 
-Our own lead dashboard at **lifestonelife.com/admin**. Agents sign in with a password plus a code from an authenticator app.
+Our own lead dashboard at **/admin** on the live site. Agents sign in with a password plus a code from an authenticator app.
 
 - **Admins** see every lead, assign leads, invite and turn off team members.
 - **Agents** see only the leads assigned to them.
@@ -52,14 +58,16 @@ Lead statuses are in [config/lead-statuses.js](config/lead-statuses.js).
 2. **Run the database setup:** Supabase → SQL Editor → New query → paste all of `supabase/schema.sql` → Run. (Or run `supabase/parts/1` to `5` in order.)
 3. **Auth settings** (Supabase → Authentication):
    - Sign In / Providers → Email: turn **off** "Allow new users to sign up" (only invited people get in).
-   - URL Configuration: Site URL `https://lifestonelife.com/admin/`, and add `https://lifestonelife.com/admin/` to Redirect URLs.
+   - URL Configuration: Site URL `https://rooklife.com/admin/` (your live address), and add it, plus your `*.vercel.app` address while testing, to Redirect URLs.
    - Multi-Factor: make sure **TOTP (authenticator app)** is enabled.
-4. **Add Netlify environment variables** (below), then redeploy.
+4. **Add Vercel environment variables** (below), then redeploy.
 5. **Create the first admin:** Supabase → Authentication → Users → Add user → Send invitation, using your email.
    The first account ever created becomes an admin automatically. Open the email, set a password, set up two-step verification.
 6. Invite everyone else from the dashboard's **Team** page.
 
-### Netlify environment variables
+### Vercel environment variables
+
+Vercel → your project → Settings → Environment Variables. Add each one for **Production** (and **Preview** if you want preview links to work too).
 
 | Variable | Required | Where to find it |
 |---|---|---|
@@ -67,16 +75,20 @@ Lead statuses are in [config/lead-statuses.js](config/lead-statuses.js).
 | `SUPABASE_ANON_KEY` | Yes | Same page, the `anon` / publishable key (safe for browsers) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Same page, the `service_role` / secret key. **Never share this.** |
 | `LEAD_SIGNING_SECRET` | Recommended | Any long random string |
-| `SITE_URL` | Optional | `https://lifestonelife.com` (used in alert links; defaults to Netlify's site URL) |
+| `SITE_URL` | Recommended | Your live address, e.g. `https://rooklife.com` (used in alert and invite links; defaults to Vercel's production domain) |
+| `CRON_SECRET` | Yes, for task reminders | Any long random string. Vercel sends it with each scheduled run; without it reminders don't run |
+| `ANTHROPIC_API_KEY` | For Ask Rook | [platform.claude.com](https://platform.claude.com) → API Keys. Set a monthly spend limit there too |
 | `RESEND_API_KEY` | For email alerts | [resend.com](https://resend.com) → API Keys |
-| `ALERT_FROM_EMAIL` | For email alerts | e.g. `Lifestone Leads <leads@lifestonelife.com>` (domain verified in Resend) |
+| `ALERT_FROM_EMAIL` | For email alerts | e.g. `Rook Life Leads <leads@rooklife.com>` (domain verified in Resend) |
 | `TWILIO_ACCOUNT_SID` | For text alerts | [twilio.com](https://twilio.com) console |
 | `TWILIO_AUTH_TOKEN` | For text alerts | Twilio console |
 | `TWILIO_FROM_NUMBER` | For text alerts | Your Twilio number, e.g. `+19545550000` |
 
 Each person picks email and/or text alerts on the dashboard's **Settings** page.
 
-Mark `SUPABASE_SERVICE_ROLE_KEY`, `LEAD_SIGNING_SECRET`, `RESEND_API_KEY` and `TWILIO_AUTH_TOKEN` as **Contains secret values** in Netlify. Netlify only allows secret values for real deploy contexts (Production etc.), not "all". After adding or changing any variable, redeploy so the functions pick it up.
+Mark `SUPABASE_SERVICE_ROLE_KEY`, `LEAD_SIGNING_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `TWILIO_AUTH_TOKEN` as **Sensitive** in Vercel. After adding or changing any variable, redeploy so the functions pick it up.
+
+Task reminders run every 15 minutes, which needs Vercel's Pro plan (Hobby only allows once a day).
 
 ### Common admin tasks
 

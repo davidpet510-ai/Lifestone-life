@@ -1,0 +1,9 @@
+{
+  "name": "rook-life",
+  "private": true,
+  "description": "Rook Life website, quote flow and CRM. Static pages plus server functions in api/.",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0"
+  }
+}

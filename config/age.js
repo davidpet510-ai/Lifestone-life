@@ -1,5 +1,5 @@
 /*
- * Age from a date of birth, shared by the website (in the browser) and the Netlify functions.
+ * Age from a date of birth, shared by the website (in the browser) and the server functions.
  * Every lead goes to a licensed agent, so there is no online-vs-agent routing anymore.
  */
 (function (root, factory) {

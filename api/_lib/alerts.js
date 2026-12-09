@@ -2,7 +2,7 @@
  * Email and text alerts to the team. Both are optional: if the env vars aren't set, that
  * channel is skipped. Alerts never block saving a lead, and never include health details.
  *
- *   Email (Resend):  RESEND_API_KEY, ALERT_FROM_EMAIL  e.g. "Lifestone Leads <leads@lifestonelife.com>"
+ *   Email (Resend):  RESEND_API_KEY, ALERT_FROM_EMAIL  e.g. "Rook Life Leads <leads@rooklife.com>"
  *   Text (Twilio):   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER  e.g. +19545550000
  */
 const { siteUrl, digits } = require('./common.js');
@@ -58,11 +58,11 @@ function summaryLines(lead) {
 function emailBody(intro, lead) {
   const rows = summaryLines(lead);
   const text = intro + '\n\n' + rows.map(([k, v]) => k + ': ' + v).join('\n') + '\n\nOpen the lead: ' + leadLink(lead);
-  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#1E2A24">' +
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1A2B">' +
     '<p style="margin:0 0 14px">' + esc(intro) + '</p>' +
     '<table style="border-collapse:collapse">' + rows.map(([k, v]) =>
-      '<tr><td style="padding:4px 14px 4px 0;color:#55645C">' + esc(k) + '</td><td style="padding:4px 0;font-weight:bold">' + esc(v) + '</td></tr>').join('') + '</table>' +
-    '<p style="margin:20px 0 0"><a href="' + esc(leadLink(lead)) + '" style="background:#1F3D2E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in Lifestone dashboard</a></p></div>';
+      '<tr><td style="padding:4px 14px 4px 0;color:#5D6878">' + esc(k) + '</td><td style="padding:4px 0;font-weight:bold">' + esc(v) + '</td></tr>').join('') + '</table>' +
+    '<p style="margin:20px 0 0"><a href="' + esc(leadLink(lead)) + '" style="background:#14263F;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in Rook Life CRM</a></p></div>';
   return { text, html };
 }
 
@@ -81,12 +81,12 @@ async function notify(recipients, subject, intro, smsText, lead) {
 
 function newLead(recipients, lead) {
   const who = lead.first_name + ' ' + String(lead.last_name || '').slice(0, 1) + '.';
-  return notify(recipients, 'New lead: ' + who, 'New lead from the website. Please call them soon.', 'Lifestone: new lead, ' + who + '.', lead);
+  return notify(recipients, 'New lead: ' + who, 'New lead from the website. Please call them soon.', 'Rook Life: new lead, ' + who + '.', lead);
 }
 
 function assigned(agent, lead) {
   const who = lead.first_name + ' ' + String(lead.last_name || '').slice(0, 1) + '.';
-  return notify([agent], 'Lead assigned to you: ' + who, 'This lead was assigned to you.', 'Lifestone: lead assigned to you, ' + who + '.', lead);
+  return notify([agent], 'Lead assigned to you: ' + who, 'This lead was assigned to you.', 'Rook Life: lead assigned to you, ' + who + '.', lead);
 }
 
 // Reminder that a task is due. No lead details beyond the first name and last initial.
@@ -99,10 +99,10 @@ async function taskReminder(agent, task, lead) {
   const jobs = [];
   if (agent.alert_email && agent.email) {
     jobs.push(sendEmail(agent.email, 'Reminder: ' + task.title + who, line + '\n\nOpen: ' + link,
-      '<div style="font-family:Arial,sans-serif;font-size:15px;color:#1E2A24"><p style="margin:0 0 18px">' + esc(line) + '</p>' +
-      '<p style="margin:0"><a href="' + esc(link) + '" style="background:#1F3D2E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in Lifestone dashboard</a></p></div>'));
+      '<div style="font-family:Arial,sans-serif;font-size:15px;color:#0F1A2B"><p style="margin:0 0 18px">' + esc(line) + '</p>' +
+      '<p style="margin:0"><a href="' + esc(link) + '" style="background:#14263F;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Open in Rook Life CRM</a></p></div>'));
   }
-  if (agent.alert_sms && agent.phone) jobs.push(sendSms(agent.phone, 'Lifestone ' + line + ' ' + link));
+  if (agent.alert_sms && agent.phone) jobs.push(sendSms(agent.phone, 'Rook Life ' + line + ' ' + link));
   const results = await Promise.allSettled(jobs);
   results.filter((x) => x.status === 'rejected').forEach((x) => console.error('reminder failed:', x.reason && x.reason.message));
 }

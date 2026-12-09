@@ -1,5 +1,5 @@
 /*
- * Lead statuses, shared by the Netlify functions and the admin dashboard.
+ * Lead statuses, shared by the server functions and the admin dashboard.
  * If you add a status here, also add it to the leads_status_check list in supabase/schema.sql.
  *
  * group decides which dashboard tab a lead shows under:

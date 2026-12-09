@@ -1,4 +1,4 @@
-// Supabase access for the Netlify functions, using the service key (bypasses row-level security).
+// Supabase access for the server functions, using the service key (bypasses row-level security).
 // Never send this key to the browser.
 const { env } = require('./common.js');
 

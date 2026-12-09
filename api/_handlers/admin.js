@@ -1,5 +1,5 @@
 /*
- * /.netlify/functions/admin — server-side helpers for the dashboard at /admin.
+ * /api/admin — server-side helpers for the dashboard at /admin.
  *
  *   GET  ?action=config                       public Supabase URL + anon key for the dashboard (safe to expose)
  *   POST { action: 'invite', email, fullName, role }   admins only: emails an invite to a new team member
@@ -10,9 +10,9 @@
  * POST calls must send the dashboard user's login token: Authorization: Bearer <token>.
  * The caller must be an active admin who finished two-step verification.
  */
-const C = require('../lib/common.js');
-const db = require('../lib/db.js');
-const alerts = require('../lib/alerts.js');
+const C = require('../_lib/common.js');
+const db = require('../_lib/db.js');
+const alerts = require('../_lib/alerts.js');
 
 exports.handler = async (event) => {
   try {

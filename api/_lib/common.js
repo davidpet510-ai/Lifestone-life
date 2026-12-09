@@ -1,4 +1,4 @@
-// Shared helpers for the Netlify functions: input cleaning, responses, and signed lead tokens.
+// Shared helpers for the server functions: input cleaning, responses, and signed lead tokens.
 const crypto = require('crypto');
 const Age = require('../../config/age.js');
 const Statuses = require('../../config/lead-statuses.js');
@@ -53,8 +53,11 @@ function parseBody(event) {
   try { return { body: JSON.parse(raw) || {} }; } catch (e) { return { error: json(400, { ok: false, error: 'Bad JSON' }) }; }
 }
 
-// Where alert links point. Netlify sets URL automatically; SITE_URL overrides it.
-function siteUrl() { return (process.env.SITE_URL || process.env.URL || '').replace(/\/$/, ''); }
+// Where alert links point. SITE_URL wins; otherwise Vercel's production domain.
+function siteUrl() {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return (process.env.SITE_URL || (vercel ? 'https://' + vercel : '')).replace(/\/$/, '');
+}
 
 module.exports = {
   Age, Statuses, env, sign, verify, UUID, json, parseBody, siteUrl,

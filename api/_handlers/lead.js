@@ -1,6 +1,6 @@
 /*
- * POST /.netlify/functions/lead
- * Saves every lead to the Lifestone CRM (Supabase) and alerts the admins.
+ * POST /api/lead
+ * Saves every lead to the Rook Life CRM (Supabase) and alerts the admins.
  *
  *   { action: 'create', source, lead: {...}, consent: {agreed, at, version, text}, utm, page, hp, talkToAgent, status, bestTime, review }
  *     → creates a lead, returns { ok, itemId, token }
@@ -10,9 +10,9 @@
  * `hp` is a hidden honeypot field: real people never fill it, so anything in it is treated as spam.
  * Every lead goes to a licensed agent. No health answers are collected.
  */
-const C = require('../lib/common.js');
-const db = require('../lib/db.js');
-const alerts = require('../lib/alerts.js');
+const C = require('../_lib/common.js');
+const db = require('../_lib/db.js');
+const alerts = require('../_lib/alerts.js');
 
 const TYPES = { term: 'Term', universal: 'Universal life', not_sure: 'Not sure' };
 const AGENT_SOURCES = ['agent-callback', 'policy-review'];

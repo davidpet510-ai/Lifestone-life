@@ -2,15 +2,15 @@
  * Lifestone Life quote flow (browser side).
  * - Runs any quiz form marked with data-lq-steps (homepage hero card and the quote section)
  * - Validates each step, then sends everyone to the "an agent will call you" page
- * - Saves every lead through the Netlify "lead" function before moving on
+ * - Saves every lead through the "lead" server function (/api/lead) before moving on
  * - Remembers UTM parameters, how the visitor first found the site (referring site and
  *   landing page), and retries leads that failed to send
  * Needs config/age.js loaded first.
  */
 (function () {
-  var LEAD_URL = '/.netlify/functions/lead';
-  var CONSENT_VERSION = '2026-10-21';
-  var CONSENT_TEXT = 'By checking this box, I agree to be contacted by Lifestone Life and its licensed agents at the number provided, including by calls and texts that may use automated technology. Consent is not a condition of purchase. Msg & data rates may apply. Reply STOP to opt out.';
+  var LEAD_URL = '/api/lead';
+  var CONSENT_VERSION = '2026-12-09';
+  var CONSENT_TEXT = 'By checking this box, I agree to be contacted by Rook Life and its licensed agents at the number provided, including by calls and texts that may use automated technology. Consent is not a condition of purchase. Msg & data rates may apply. Reply STOP to opt out.';
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
 
   // ---------- small storage helpers (storage can be blocked, so never throw) ----------

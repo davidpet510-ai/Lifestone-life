@@ -1,10 +1,10 @@
 /*
- * Runs every 15 minutes (see netlify.toml). Emails and/or texts each agent when one of their
+ * Runs every 15 minutes (see vercel.json). Emails and/or texts each agent when one of their
  * tasks is about to come due, using the alert settings they chose in the dashboard.
  * Each task is reminded once; changing its due time re-arms the reminder.
  */
-const db = require('../lib/db.js');
-const alerts = require('../lib/alerts.js');
+const db = require('../_lib/db.js');
+const alerts = require('../_lib/alerts.js');
 
 exports.handler = async () => {
   try {

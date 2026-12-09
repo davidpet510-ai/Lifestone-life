@@ -1,5 +1,5 @@
 /*
- * Lifestone CRM dashboard (/admin).
+ * Rook Life CRM dashboard (/admin).
  *
  * Talks to Supabase directly from the browser with the public anon key. What each person
  * can see is enforced by the database (supabase/schema.sql), not by this file:
@@ -97,7 +97,7 @@
     return p ? (p.full_name || p.email) : '';
   }
   function isAdmin() { return me && me.role === 'admin'; }
-  var SOURCE_NAMES = { 'homepage-hero': 'Homepage quiz', 'homepage-quote': 'Quote form', 'policy-review': 'Policy review', 'agent-callback': 'Callback request', import: 'Imported' };
+  var SOURCE_NAMES = { 'homepage-ask': 'Ask Rook + quote form', 'homepage-hero': 'Homepage quiz', 'homepage-quote': 'Quote form', 'policy-review': 'Policy review', 'agent-callback': 'Callback request', import: 'Imported' };
 
   // How a lead found the website, in plain English: ad tags first, then ad click IDs, then the
   // referring site. Leads from before Nov 17, 2026 have no referrer recorded.
@@ -168,12 +168,12 @@
   async function boot() {
     var cfg;
     try {
-      var res = await fetch('/.netlify/functions/admin?action=config', { cache: 'no-store' });
+      var res = await fetch('/api/admin?action=config', { cache: 'no-store' });
       cfg = await res.json();
       if (!cfg.ok) throw new Error(cfg.error || 'Setup incomplete');
     } catch (e) {
       render(card('Dashboard not set up yet',
-        '<p>The dashboard can’t find its database settings. Add <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Netlify, then redeploy.</p>'));
+        '<p>The dashboard can’t find its database settings. Add <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel (Project → Settings → Environment Variables), then redeploy.</p>'));
       return;
     }
     // "Keep me signed in" ran out: remove the saved login so it can't be reused.
@@ -375,7 +375,7 @@
   // ---------- auth screens ----------
   function card(title, inner, sub) {
     return '<section class="auth"><div class="auth-card">' +
-      '<div class="auth-brand"><img src="/images/logo.png" width="44" height="40" alt=""><span><b>Lifestone</b><small>CRM</small></span></div>' +
+      '<div class="auth-brand"><img src="/images/brand/rook-life-horizontal-white.svg" width="113" height="26" alt="Rook Life"><small>CRM</small></div>' +
       '<h1>' + esc(title) + '</h1>' + (sub ? '<p class="auth-sub">' + sub + '</p>' : '') + inner +
       '</div></section>';
   }
@@ -403,7 +403,7 @@
       '<p class="form-error" role="alert"' + (message ? '' : ' hidden') + '>' + esc(message || '') + '</p>' +
       '<button class="btn btn-primary btn-wide" type="submit">Sign in</button>' +
       '<button class="ad-link-btn auth-alt" type="button" id="forgot">Forgot your password?</button>' +
-      '</form>', 'Lifestone team members only. Sign in to continue.'));
+      '</form>', 'Rook Life team members only. Sign in to continue.'));
     var f = $('#f-login', main);
     f.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -452,7 +452,7 @@
       var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin/' });
       busy(btn, false);
       if (r.error) return formError(f, /rate|seconds|too many/i.test(r.error.message) ? 'A link was just sent. Wait a minute, then try again.' : niceError(r.error));
-      render(card('Check your email', '<p>If <b>' + esc(email) + '</b> has a Lifestone account, a new link is on its way. Open it within the hour and you’ll be able to set your password.</p>' +
+      render(card('Check your email', '<p>If <b>' + esc(email) + '</b> has a Rook Life account, a new link is on its way. Open it within the hour and you’ll be able to set your password.</p>' +
         '<p class="hint">Don’t see it? Check spam, or ask your admin to tap “Resend invite” on the Team page.</p>'));
     });
     $('#have-pw', main).addEventListener('click', function () { showLogin(); });
@@ -460,7 +460,7 @@
 
   function showSetPassword(kind) {
     setTop(false);
-    var main = render(card(kind === 'invite' ? 'Welcome to Lifestone' : 'Set your password', '' +
+    var main = render(card(kind === 'invite' ? 'Welcome to Rook Life' : 'Set your password', '' +
       '<form id="f-pass" novalidate>' +
       (kind === 'invite' ? '<label class="fld">Your name<input name="full_name" autocomplete="name" required></label>' : '') +
       '<label class="fld">New password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>' +
@@ -591,7 +591,7 @@
       if (fresh) toast(fresh === 1 ? '1 new lead just came in.' : fresh + ' new leads just came in.', 'ok');
     }
     var waiting = leads.filter(function (l) { return S.group(l.status) === 'inbox'; }).length;
-    document.title = (waiting ? '(' + waiting + ') ' : '') + 'Lifestone CRM';
+    document.title = (waiting ? '(' + waiting + ') ' : '') + 'Rook Life CRM';
     var nl = $('#nav-leads');
     if (nl) { nl.textContent = waiting; nl.hidden = !waiting; }
   }
@@ -1324,7 +1324,7 @@
       ]) + (l.consent_text ? '<p class="consent-text">“' + esc(l.consent_text) + '”</p>' : '') + '</section>' +
       '<section class="panel"><h2>Where they came from</h2>' + rows([
         ['Found us via', '<b>' + esc(channelOf(l)) + '</b>' + (CHANNEL_HINT[channelOf(l)] ? '<small class="dd-hint">' + esc(CHANNEL_HINT[channelOf(l)]) + '</small>' : ''), true],
-        ['Referring site', d.referrer], ['First page they saw', d.landing ? 'lifestonelife.com' + d.landing : ''], ['First visit', d.first_visit ? fmtDate(d.first_visit) : ''],
+        ['Referring site', d.referrer], ['First page they saw', d.landing ? location.host + d.landing : ''], ['First visit', d.first_visit ? fmtDate(d.first_visit) : ''],
         ['Started in', d.started_in ? SOURCE_NAMES[d.started_in] || d.started_in : ''],
         ['Submitted on', SOURCE_NAMES[l.source] || l.source], ['Ad source', u.utm_source], ['Medium', u.utm_medium], ['Campaign', u.utm_campaign],
         ['Ad term', u.utm_term], ['Ad content', u.utm_content], ['Google click ID', d.gclid ? 'Yes' : ''], ['Facebook click ID', d.fbclid ? 'Yes' : '']
@@ -1644,7 +1644,7 @@
   async function notifyAssign(leadId) {
     try {
       var token = (await sb.auth.getSession()).data.session.access_token;
-      await fetch('/.netlify/functions/admin', {
+      await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify({ action: 'notify-assign', leadId: leadId })
@@ -2319,7 +2319,7 @@
     var mePhone = fmtPhone(me.phone) || '';
     var map = {
       first_name: l.first_name, last_name: l.last_name, full_name: fullName(l), state: l.state || '',
-      coverage: money(l.coverage) || l.coverage_label || 'your', my_name: me.full_name || 'your Lifestone agent',
+      coverage: money(l.coverage) || l.coverage_label || 'your', my_name: me.full_name || 'your Rook Life agent',
       my_first_name: (me.full_name || '').split(' ')[0] || 'your agent', my_phone: mePhone || 'this number', my_email: me.email
     };
     return String(text || '').replace(/\{(\w+)\}/g, function (all, k) { return k in map ? map[k] : all; });
@@ -2643,7 +2643,7 @@
         SOURCE_NAMES[l.source] || l.source, channelOf(l), personName(l.assigned_to), TEMPS[l.temperature] || '', (l.tags || []).join(', '), l.do_not_contact ? 'Yes' : '', l.contact_attempts || 0,
         fmtDate(l.created_at), fmtDate(l.last_contacted_at), pols];
     });
-    downloadCsv('lifestone-leads-' + isoDay(new Date()) + '.csv', [head].concat(rows));
+    downloadCsv('rook-life-leads-' + isoDay(new Date()) + '.csv', [head].concat(rows));
   }
   function parseCsv(text) {
     var rows = [], row = [], cell = '', q = false;
@@ -2745,7 +2745,7 @@
   // ---------- team (admins) ----------
   async function adminCall(body) {
     var token = (await sb.auth.getSession()).data.session.access_token;
-    var res = await fetch('/.netlify/functions/admin', {
+    var res = await fetch('/api/admin', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body)
     });
     var out = await res.json().catch(function () { return { ok: false, error: 'Something went wrong' }; });

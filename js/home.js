@@ -37,7 +37,6 @@
     if (wasHidden && why !== false) RookQuote.track('quote', why || 'Opened the quote form');
     quote.hidden = false;
     document.getElementById('or-line').hidden = true;
-    var mq = document.getElementById('mini-q'); if (mq) mq.hidden = true;   // the full form takes over from the starter bar
     if (scroll !== false) quote.scrollIntoView({ behavior: wasHidden ? 'auto' : behavior, block: 'start' });
     var h = form.querySelector('.qz-step:not([hidden]) [data-lq-focus]');
     if (h) h.focus({ preventScroll: true });
@@ -45,7 +44,7 @@
   document.querySelectorAll('[data-open-quote]').forEach(function (el) {
     el.addEventListener('click', function (e) { e.preventDefault(); openQuote(); });
   });
-  if (location.hash === '#quote') openQuote();
+  // Old links to the quote form (index.html#quote) now start with Rook; see goToRook below.
 
   // Coverage type: a short plain-English explanation appears when someone picks an option.
   var INFO = {
@@ -327,25 +326,6 @@
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(text.value); }
   });
 
-  // ---------- starter form under Rook: two easy picks, then the full quote form ----------
-  var mini = document.getElementById('mini-q');
-  if (mini) {
-    mini.querySelectorAll('select[data-copy-from]').forEach(function (sel) {
-      var src = document.getElementById(sel.getAttribute('data-copy-from'));
-      [].forEach.call(src.options, function (o) { sel.appendChild(o.cloneNode(true)); });
-    });
-    mini.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var cov = mini.elements.coverage.value, st = mini.elements.state.value;
-      form.setAttribute('data-source', 'homepage-quote');
-      if (cov) form.querySelector('[name="coverage"]').value = cov;
-      if (st) form.querySelector('[name="state"]').value = st;
-      RookQuote.track('quote', 'Started the quote form from “Prefer a form?”' + (cov || st ? ' (' + [cov && mini.elements.coverage.selectedOptions[0].text, st].filter(Boolean).join(', ') + ')' : ''));
-      quiz.show(0);
-      openQuote(true, false);
-    });
-  }
-
   // ---------- "Ask Rook" buttons: jump to the chat and make it glow ----------
   var chatBox = document.getElementById('chat');
   // On phones Rook starts folded behind one button; opening it unfolds the chat in place.
@@ -372,7 +352,7 @@
   document.querySelectorAll('[data-ask-rook]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); RookQuote.track('click', 'Clicked “Ask Rook”'); goToRook(); });
   });
-  if (location.hash === '#chat') setTimeout(goToRook, 300);
+  if (location.hash === '#chat' || location.hash === '#quote') setTimeout(goToRook, 300);
   // Floating "Ask Rook" button once the chat has scrolled out of view (desktop only, via CSS).
   var fab = document.querySelector('.fab');
   if (fab && 'IntersectionObserver' in window) {

@@ -444,22 +444,6 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.res-ic{animation:none}}
 @media (max-width:640px){.res-amt b{font-size:30px}.console .ans.result{padding:14px}}
 
-/* "Prefer a form?" starter bar under Rook */
-.mini-q{display:flex;align-items:flex-end;gap:14px;margin:40px auto 0;max-width:1000px;background:#fff;border:1px solid #E4E7EC;border-radius:18px;padding:16px 16px 16px 22px;box-shadow:0 1px 2px rgba(15,26,43,.04),0 16px 40px -24px rgba(15,26,43,.18)}
-.mq-lab{flex:1.2;display:flex;flex-direction:column;justify-content:center;align-self:center;min-width:180px}
-.mq-lab b{font-size:16px;color:var(--ink)}
-.mq-lab span{font-size:13px;color:var(--muted)}
-.mq-f{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
-.mq-f span{font-size:12px;font-weight:600;color:var(--muted)}
-.mq-f select{width:100%;border:1px solid #DDE1E7;border-radius:12px;padding:12px 12px;font-size:15px;background:#fff;color:var(--ink);min-height:48px}
-.mq-f select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(242,165,65,.25)}
-.mini-q .go{height:48px;padding:0 20px}
-@media (max-width:760px){
-  .mini-q{flex-direction:column;align-items:stretch;padding:18px;margin-top:28px}
-  .mq-lab{align-self:stretch}
-  .mini-q .go{justify-content:center}
-}
-
 /* ================= Phones: headline + one button, then Rook unfolds in place ================= */
 .m-start,.m-trust{display:none}
 @media (max-width:640px){

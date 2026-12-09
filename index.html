@@ -48,6 +48,7 @@
     </nav>
     <div class="r">
       <a class="pill p-line" href="tel:+19542056233">(954) 205-6233</a>
+      <a class="pill p-rook" href="#chat" data-ask-rook><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>Ask Rook</a>
       <a class="pill p-dark" href="#quote" data-open-quote>Get a quote</a>
     </div>
   </div>
@@ -58,12 +59,17 @@
   <div class="w">
     <span class="tag"><b>50+ years</b>in business · now with AI-powered coverage matching</span>
     <h1 id="hero-title">Life insurance, <span>figured out in minutes.</span></h1>
-    <p class="sub">Answer a few quick questions with Rook, our AI coverage guide. Get a suggested type and amount of coverage in about a minute, then a licensed agent compares carriers and makes it official.</p>
+    <p class="sub">Meet Rook, our AI coverage guide. Tap a few answers below and see the right type and amount of coverage for you, then a licensed agent makes it official.</p>
+
+    <div class="start" aria-hidden="true">
+      <span class="start-tag"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>Start here</span>
+      <ol class="steps"><li><b>1</b>Tap a few quick answers</li><li><b>2</b>See your suggested coverage</li><li><b>3</b>A licensed agent confirms it</li></ol>
+    </div>
 
     <div class="chat" id="chat" aria-label="Ask Rook, your coverage guide">
       <div class="chat-top">
         <div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div>
-        <div class="who"><b>Rook</b><small><i class="live" aria-hidden="true"></i>Your coverage guide · AI-powered, reviewed by licensed agents</small></div>
+        <div class="who"><b>Ask Rook <span class="ai-badge">AI</span></b><small><i class="live" aria-hidden="true"></i>Online now · free · about 1 minute</small></div>
         <button type="button" class="chat-reset" id="chat-reset" hidden>Start over</button>
       </div>
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
@@ -228,7 +234,9 @@
   </div>
 </footer>
 
-<div class="sticky"><a class="s1" href="tel:+19542056233">Call now</a><a class="s2" href="#quote" data-open-quote>Free quote</a></div>
+<a class="fab" href="#chat" data-ask-rook hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg><span>Ask Rook</span><small>Find your coverage in 1 minute</small></a>
+
+<div class="sticky"><a class="s1" href="tel:+19542056233">Call now</a><a class="s2 s-rook" href="#chat" data-ask-rook><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>Ask Rook</a></div>
 
 <script src="config/age.js"></script>
 <script src="config/coverage.js"></script>

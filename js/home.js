@@ -259,6 +259,23 @@
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(text.value); }
   });
 
+  // ---------- "Ask Rook" buttons: jump to the chat and make it glow ----------
+  var chatBox = document.getElementById('chat');
+  function goToRook() {
+    chatBox.scrollIntoView({ behavior: behavior, block: 'start' });
+    chatBox.classList.remove('glow'); void chatBox.offsetWidth; chatBox.classList.add('glow');
+    var first = opts.querySelector('.opt'); if (first) first.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-ask-rook]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); RookQuote.track('click', 'Clicked “Ask Rook”'); goToRook(); });
+  });
+  if (location.hash === '#chat') setTimeout(goToRook, 300);
+  // Floating "Ask Rook" button once the chat has scrolled out of view (desktop only, via CSS).
+  var fab = document.querySelector('.fab');
+  if (fab && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { fab.hidden = es[0].isIntersecting || es[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe(chatBox);
+  }
+
   // ---------- bottom of the page: the first question as quick taps ----------
   var ctaOpts = document.getElementById('cta-opts');
   R.QUESTIONS[0].options.forEach(function (o) {

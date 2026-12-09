@@ -37,6 +37,7 @@
     if (wasHidden && why !== false) RookQuote.track('quote', why || 'Opened the quote form');
     quote.hidden = false;
     document.getElementById('or-line').hidden = true;
+    var mq = document.getElementById('mini-q'); if (mq) mq.hidden = true;   // the full form takes over from the starter bar
     if (scroll !== false) quote.scrollIntoView({ behavior: wasHidden ? 'auto' : behavior, block: 'start' });
     var h = form.querySelector('.qz-step:not([hidden]) [data-lq-focus]');
     if (h) h.focus({ preventScroll: true });
@@ -325,6 +326,25 @@
   text.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(text.value); }
   });
+
+  // ---------- starter form under Rook: two easy picks, then the full quote form ----------
+  var mini = document.getElementById('mini-q');
+  if (mini) {
+    mini.querySelectorAll('select[data-copy-from]').forEach(function (sel) {
+      var src = document.getElementById(sel.getAttribute('data-copy-from'));
+      [].forEach.call(src.options, function (o) { sel.appendChild(o.cloneNode(true)); });
+    });
+    mini.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cov = mini.elements.coverage.value, st = mini.elements.state.value;
+      form.setAttribute('data-source', 'homepage-quote');
+      if (cov) form.querySelector('[name="coverage"]').value = cov;
+      if (st) form.querySelector('[name="state"]').value = st;
+      RookQuote.track('quote', 'Started the quote form from “Prefer a form?”' + (cov || st ? ' (' + [cov && mini.elements.coverage.selectedOptions[0].text, st].filter(Boolean).join(', ') + ')' : ''));
+      quiz.show(0);
+      openQuote(true, false);
+    });
+  }
 
   // ---------- "Ask Rook" buttons: jump to the chat and make it glow ----------
   var chatBox = document.getElementById('chat');

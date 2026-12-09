@@ -348,7 +348,23 @@
 
   // ---------- "Ask Rook" buttons: jump to the chat and make it glow ----------
   var chatBox = document.getElementById('chat');
+  // On phones Rook starts folded behind one button; opening it unfolds the chat in place.
+  var heroEl = document.querySelector('.hero-x');
+  function openRook() {
+    if (heroEl.classList.contains('rook-open')) return false;
+    heroEl.classList.add('rook-open');
+    return true;
+  }
+  var mStart = document.getElementById('m-start');
+  if (mStart) mStart.addEventListener('click', function () {
+    RookQuote.track('click', 'Tapped “Get my estimate with Rook”');
+    openRook();
+    chatBox.scrollIntoView({ behavior: behavior, block: 'start' });
+    var first = opts.querySelector('.opt'); if (first) first.focus({ preventScroll: true });
+  });
+
   function goToRook() {
+    openRook();
     chatBox.scrollIntoView({ behavior: behavior, block: 'start' });
     chatBox.classList.remove('glow'); void chatBox.offsetWidth; chatBox.classList.add('glow');
     var first = opts.querySelector('.opt'); if (first) first.focus({ preventScroll: true });

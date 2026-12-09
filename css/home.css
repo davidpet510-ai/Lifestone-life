@@ -459,3 +459,36 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .mq-lab{align-self:stretch}
   .mini-q .go{justify-content:center}
 }
+
+/* ================= Phones: headline + one button, then Rook unfolds in place ================= */
+.m-start,.m-trust{display:none}
+@media (max-width:640px){
+  .hero-x{padding:22px 0 30px}
+  .hero-x .or,.hero-x .spec{display:none}
+  .hero-x h1{font-size:36px;margin:14px 0 10px}
+  .hero-x .sub{font-size:16px}
+  .m-start{display:flex;align-items:center;gap:14px;width:100%;margin:22px 0 0;background:var(--ink);color:#fff;border:0;border-radius:18px;padding:16px 16px 16px 14px;text-align:left;cursor:pointer;box-shadow:0 18px 40px -18px rgba(15,26,43,.6)}
+  .m-start img{width:44px;height:44px;border-radius:12px;background:#fff;padding:2px;flex:none}
+  .m-start b{display:block;font-size:17px;font-weight:700}
+  .m-start small{display:block;color:#B9C4D4;font-size:13px;margin-top:1px}
+  .m-start i{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+  .m-start:active{transform:scale(.99)}
+  .m-trust{display:block;font-size:12.5px;color:var(--muted);text-align:center;margin:12px 0 0}
+  /* folded until the button is tapped */
+  .hero-x:not(.rook-open) .console{display:none}
+  .hero-x.rook-open .m-start,.hero-x.rook-open .m-trust{display:none}
+  .hero-x.rook-open .hx-grid{gap:18px}
+  /* Rook, question-first: big question, big answers, no window frame */
+  .console{border:0;box-shadow:none;border-radius:0;margin:0 -16px;background:transparent;overflow:visible;animation:rise .35s ease-out}
+  .con-bar{display:none}
+  .con-profile{display:none}
+  .console .chat-type{display:none}
+  .console .chat-log{padding:4px 16px 0;max-height:none}
+  .console .b-row:first-child{flex-direction:column;align-items:flex-start;gap:12px}
+  .console .b-row:first-child .av{width:44px;height:44px;border-radius:13px}
+  .console .b-row:first-child .b-bot{background:none;padding:0;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;max-width:100%}
+  .console .chat-opts{padding:14px 16px 8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .console .opt{justify-content:center;padding:15px 12px;font-size:16px;border-radius:14px}
+  .console .opt kbd{display:none}
+  .console .chat-reset{display:none}
+}

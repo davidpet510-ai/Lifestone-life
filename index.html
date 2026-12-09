@@ -58,24 +58,28 @@
   <div class="w">
     <span class="tag"><b>50+ years</b>in business · now with AI-powered coverage matching</span>
     <h1 id="hero-title">Life insurance, <span>figured out in minutes.</span></h1>
-    <p class="sub">Describe your life in plain English. Rook suggests the right type and amount of coverage, and a licensed agent compares carriers and makes it official.</p>
+    <p class="sub">Answer a few quick questions with Rook, our AI coverage guide. Get a suggested type and amount of coverage in about a minute, then a licensed agent compares carriers and makes it official.</p>
 
-    <form class="ask" id="ask" novalidate>
-      <label class="sr" for="ask-text">Describe your situation</label>
-      <div class="in"><svg viewBox="0 0 24 24" fill="#F2A541" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" opacity=".7"/></svg><textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="e.g. I’m 38, married with two kids, and we just bought a house with a $350k mortgage."></textarea></div>
-      <div class="lq-hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
-      <div class="ft">
-        <div class="ex" aria-label="Examples">
-          <button type="button" data-example="I’m 62 and want to cover my funeral costs so my kids don’t have to.">Cover funeral costs</button>
-          <button type="button" data-example="We just bought a house with a $400k mortgage and I want it paid off if something happens to me.">Protect my mortgage</button>
-          <button type="button" data-example="I’m 34, I earn $70k a year and my wife and baby depend on my income. How much do I need?">How much do I need?</button>
-        </div>
-        <button type="submit" class="go">Find my coverage <i aria-hidden="true"></i></button>
+    <div class="chat" id="chat" aria-label="Ask Rook, your coverage guide">
+      <div class="chat-top">
+        <div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div>
+        <div class="who"><b>Rook</b><small><i class="live" aria-hidden="true"></i>Your coverage guide · AI-powered, reviewed by licensed agents</small></div>
+        <button type="button" class="chat-reset" id="chat-reset" hidden>Start over</button>
       </div>
-    </form>
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      <div class="chat-opts" id="chat-opts" role="group" aria-label="Choose an answer"></div>
+      <div class="chat-type">
+        <button type="button" class="chat-type-btn" id="type-toggle" aria-expanded="false" aria-controls="ask">Prefer to type? Describe your situation instead</button>
+        <form class="ask-mini" id="ask" novalidate hidden>
+          <label class="sr" for="ask-text">Describe your situation</label>
+          <textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="e.g. I’m 38, married with two kids, and we have a $350k mortgage."></textarea>
+          <div class="lq-hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="go">Ask Rook <i aria-hidden="true"></i></button>
+          <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
+        </form>
+      </div>
+    </div>
     <p class="ask-msg" id="ask-msg" role="alert" hidden></p>
-    <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
-    <div class="out" id="ask-out" aria-live="polite"></div>
     <p class="or" id="or-line">Prefer a form? <button type="button" data-open-quote>Use the quick quote form</button> · or call <a href="tel:+19542056233">(954) 205-6233</a></p>
 
     <div class="quote" id="quote" hidden>
@@ -141,11 +145,11 @@
     <div class="win">
       <div class="bar2"><i></i><i></i><i></i><span>Ask Rook</span><em>Example</em></div>
       <div class="body">
-        <div class="msg-u">I’m 38, married with two kids, and we just bought a house with a $350k mortgage.</div>
-        <div class="msg-a"><div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div><div class="tx">Here’s a starting point for a family like yours. Your agent will fine-tune it with real quotes.
+        <div class="msg-u msg-pills"><span>Replace my income</span><span>30–39</span><span>Spouse and kids</span><span>$75k–125k</span><span>$300k–500k mortgage</span></div>
+        <div class="msg-a"><div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div><div class="tx">Here’s a solid starting point for a family like yours. Your agent will fine-tune it with real quotes.
           <div class="rec"><div class="lab">Suggested coverage</div>
-            <div class="big2"><div><b>$750k–$1M</b><small>Coverage amount</small></div><div><b>25-year term</b><small>Until the kids are grown</small></div></div>
-            <ul><li>Replaces about 10 years of income</li><li>Pays off the $350k mortgage</li><li>Locks in today’s rate at age 38</li></ul>
+            <div class="big2"><div><b>$1.25M–$1.5M</b><small>Coverage amount</small></div><div><b>25-year term</b><small>Until the kids are grown</small></div></div>
+            <ul><li>Replaces about 10 years of income</li><li>Pays off your mortgage and debts</li><li>Lasts until your kids are grown</li></ul>
           </div></div></div>
       </div>
     </div>
@@ -180,7 +184,7 @@
   <div class="w">
     <div class="hd"><span class="kicker">How it works</span><h2 id="how-title">From question to coverage, simplified.</h2></div>
     <div class="fg">
-      <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></div><h3>1. Ask in plain English</h3><p>No jargon, no 40-question forms. Just tell us what you want to protect.</p></div>
+      <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></div><h3>1. Tap a few answers</h3><p>No jargon, no 40-question forms. Rook asks what matters and you tap your answer.</p></div>
       <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/></svg></div><h3>2. Get matched instantly</h3><p>See the coverage type and amount that fit your situation, and why.</p></div>
       <div class="fc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div><h3>3. A licensed agent finalizes</h3><p>Your agent compares real carrier quotes, answers your questions and helps you apply.</p></div>
     </div>
@@ -194,7 +198,7 @@
 
 <section class="sec" id="faq" aria-labelledby="faq-title">
   <div class="w fq">
-    <div class="fq-intro"><span class="kicker">FAQ</span><h2 id="faq-title">Questions, answered.</h2><p>Or just ask Rook. And if you’d rather talk, a real person answers the phone: <a href="tel:+19542056233">(954) 205-6233</a>.</p></div>
+    <div class="fq-intro"><span class="kicker">FAQ</span><h2 id="faq-title">Questions, answered.</h2><p>Or just ask Rook at the top of the page. And if you’d rather talk, a real person answers the phone: <a href="tel:+19542056233">(954) 205-6233</a>.</p></div>
     <div><details><summary>Will I talk to a real person?<i aria-hidden="true"></i></summary><p>Yes. Every quote is reviewed by a licensed Rook Life agent, who calls you to go over your options and helps you with the application. It’s free, and there’s no obligation.</p></details><details><summary>Does AI decide my policy?<i aria-hidden="true"></i></summary><p>No. Ask Rook gives you an educational starting point in plain English. A licensed agent reviews your options with you, and the insurance company makes the final decision on coverage and price.</p></details><details><summary>What happens to what I type into Ask Rook?<i aria-hidden="true"></i></summary><p>It’s sent securely to our AI provider to create your suggestion, and we don’t save it with your quote request. Please don’t include health details, Social Security numbers or bank information. Your agent will cover anything personal privately.</p></details><details><summary>How much life insurance do I need?<i aria-hidden="true"></i></summary><p>Usually enough to replace several years of income and pay off big debts like a mortgage. Ask Rook gives you a starting point, and your agent can help you fine-tune it.</p></details><details><summary>Does it cost anything to get a quote?<i aria-hidden="true"></i></summary><p>No. Quotes and advice are free. If you buy a policy, the insurance company pays our agent.</p></details><details><summary>Will I need a medical exam?<i aria-hidden="true"></i></summary><p>Not always. It depends on your age, the insurer and the amount. Your agent will tell you up front.</p></details><details><summary>I already have a policy. Can you still help?<i aria-hidden="true"></i></summary><p>Yes. We can add coverage or review what you have. Never cancel a policy until a new one is in force. <a href="policy-review.html">Get a free policy review →</a></p></details></div>
   </div>
 </section>
@@ -202,15 +206,10 @@
 <section class="cta" aria-labelledby="cta-title">
   <h2 id="cta-title">Tell us about your life. We’ll handle the rest.</h2>
   <p>Free, no obligation, and a licensed agent on your side.</p>
-  <form class="ask" id="ask2" novalidate>
-    <label class="sr" for="ask2-text">Describe your situation</label>
-    <div class="in"><svg viewBox="0 0 24 24" fill="#F2A541" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" opacity=".7"/></svg><textarea id="ask2-text" name="text" rows="2" maxlength="600" placeholder="Describe your situation, e.g. “I’m 45 with a mortgage and two teenagers”"></textarea></div>
-    <div class="ft">
-      <div class="ex"><button type="button" data-example="I want to cover my funeral costs.">Funeral costs</button><button type="button" data-example="I want to replace my income if something happens to me.">Protect my income</button><button type="button" data-example="I’m not sure what kind of life insurance I need.">Not sure</button></div>
-      <button type="submit" class="go">Find my coverage <i aria-hidden="true"></i></button>
-    </div>
-  </form>
-  <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
+  <div class="cta-start" id="cta-start" role="group" aria-label="Start with Rook">
+    <p>What would you like your life insurance to do?</p>
+    <div class="cta-opts" id="cta-opts"></div>
+  </div>
 </section>
 </main>
 
@@ -232,6 +231,7 @@
 <div class="sticky"><a class="s1" href="tel:+19542056233">Call now</a><a class="s2" href="#quote" data-open-quote>Free quote</a></div>
 
 <script src="config/age.js"></script>
+<script src="config/coverage.js"></script>
 <script src="js/quote-flow.js"></script>
 <script src="js/home.js"></script>
 </body>

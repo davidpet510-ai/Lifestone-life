@@ -1,7 +1,13 @@
 /*
  * POST /api/ask: "Ask Rook" on the homepage.
  *
- *   { text: "I'm 38, married with two kids and a $350k mortgage", hp: "" }
+ *   Guided chat (the usual way): { answers: { goal, age, family, income, debt | amount }, hp: "" }
+ *     → { ok: true, ai: true|false, answer: { ...suggestion, reply } }
+ *     The suggestion comes from the shared rule of thumb in config/coverage.js (the page shows it
+ *     instantly); Claude only writes the short personal note in `reply`. Without the AI, `reply` is a
+ *     plain template sentence and ai is false.
+ *
+ *   Typed question: { text: "I'm 38, married with two kids and a $350k mortgage", hp: "" }
  *     → { ok: true, answer: { reply, product, product_label, term_years, coverage_low, coverage_high, goal, reasons } }
  *     → { ok: false } when it can't help; the page then opens the regular quote form instead.
  *
@@ -15,6 +21,7 @@
  */
 const Anthropic = require('@anthropic-ai/sdk');
 const C = require('./_lib/common.js');
+const Coverage = require('../config/coverage.js');
 
 const MODEL = 'claude-opus-5-5';
 const MAX_CHARS = 600;
@@ -67,6 +74,64 @@ const SCHEMA = {
   }
 };
 
+const NOTE_SYSTEM = `You are "Rook", the coverage guide on the website of Rook Life, a licensed life insurance agency that has been in business for over 50 years. A visitor just answered a few multiple-choice questions, and the website already worked out a suggested starting point with a standard rule of thumb. Write the short note Rook says next.
+
+The note:
+- Two or three short, warm sentences, written to the visitor ("you"), like a friendly agent texting them.
+- Explain in plain English why this type and amount fit what they told you. Refer to their answers naturally.
+- Use the suggested amount and type exactly as given. Don't change, add or round numbers.
+- End by saying a licensed agent will confirm it with real quotes.
+- No prices or premiums, no promises of approval, no medical or tax advice, no insurance company names, no jargon, no emoji.`;
+
+const NOTE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['note'],
+  properties: { note: { type: 'string' } }
+};
+
+// Only the known answer keys, as plain strings.
+function cleanAnswers(raw) {
+  const out = {};
+  for (const q of Coverage.QUESTIONS) if (raw && typeof raw[q.key] === 'string') out[q.key] = raw[q.key].slice(0, 20);
+  return out;
+}
+
+function describe(answers, s) {
+  const lines = Coverage.QUESTIONS
+    .filter((q) => answers[q.key])
+    .map((q) => '- ' + q.ask.replace(/^Hi, I’m Rook\. .*? (?=What)/, '') + ' ' + Coverage.label(q.key, answers[q.key]));
+  const amount = s.coverage_low === s.coverage_high ? Coverage.money(s.coverage_high) : Coverage.money(s.coverage_low) + ' to ' + Coverage.money(s.coverage_high);
+  return 'Their answers:\n' + lines.join('\n') +
+    '\n\nSuggested starting point: ' + amount + ' of ' + s.product_label + '.\nWhy it fits: ' + s.reasons.join('; ') + '.';
+}
+
+async function guided(res, answers) {
+  const s = Coverage.suggest(answers);
+  const fallback = { ok: true, ai: false, answer: Object.assign({ reply: Coverage.summary(answers, s) }, s) };
+  if (!process.env.ANTHROPIC_API_KEY) return send(res, 200, fallback);
+  try {
+    const response = await getClient().beta.messages.create({
+      model: MODEL,
+      max_tokens: 2000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: NOTE_SCHEMA } },
+      system: NOTE_SYSTEM,
+      messages: [{ role: 'user', content: describe(answers, s) }]
+    });
+    if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') return send(res, 200, fallback);
+    const block = response.content.find((b) => b.type === 'text');
+    const note = block ? C.clean(JSON.parse(block.text).note, 500) : '';
+    if (!note) return send(res, 200, fallback);
+    return send(res, 200, { ok: true, ai: true, answer: Object.assign({}, s, { reply: note }) });
+  } catch (e) {
+    if (e instanceof Anthropic.APIError) console.error('ask note: API error', e.status);
+    else console.error('ask note: failed', e.message);
+    return send(res, 200, fallback);
+  }
+}
+
 let client;
 function getClient() {
   if (!client) client = new Anthropic();
@@ -103,6 +168,18 @@ module.exports = async function (req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}; } catch (e) { return send(res, 400, { ok: false, error: 'Bad JSON' }); }
 
   if (body.hp) return send(res, 200, { ok: false }); // spam bots fill the hidden field
+
+  if (body.answers) {
+    const answers = cleanAnswers(body.answers);
+    if (!Coverage.valid(answers)) return send(res, 400, { ok: false, error: 'Please answer each question' });
+    const ipA = String((req.headers || {})['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    if (limited(ipA)) {
+      const s = Coverage.suggest(answers);
+      return send(res, 200, { ok: true, ai: false, answer: Object.assign({ reply: Coverage.summary(answers, s) }, s) });
+    }
+    return guided(res, answers);
+  }
+
   const text = C.clean(body.text, MAX_CHARS + 50);
   if (text.length < 3) return send(res, 400, { ok: false, error: 'Tell us a little about your situation' });
   if (text.length > MAX_CHARS) return send(res, 400, { ok: false, error: 'Please keep it under ' + MAX_CHARS + ' characters' });

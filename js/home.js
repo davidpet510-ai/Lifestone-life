@@ -1,10 +1,12 @@
 /*
  * Rook Life homepage.
- * - "Ask Rook": sends what the visitor typed to /api/ask and shows a suggested type and amount of coverage
- * - The quote form (js/quote-flow.js) opens below, pre-filled with that suggestion, and saves the lead
- *   exactly like before (to /api/lead), then goes to the "an agent will call you" page
- * - If Ask Rook can't answer, the quote form opens instead, so a visitor is never stuck
- * Needs config/age.js and js/quote-flow.js loaded first.
+ * - "Ask Rook" guided chat: Rook asks a few questions, the visitor taps answers, and a suggested type and
+ *   amount of coverage appears right away (config/coverage.js). Then /api/ask adds a short personal note
+ *   written by Claude; if that isn't available, a plain sentence is used instead.
+ * - Visitors can also type their situation; that goes to /api/ask as a free-text question.
+ * - The quote form (js/quote-flow.js) opens below, pre-filled with the suggestion, and saves the lead
+ *   exactly like before (to /api/lead), then goes to the "an agent will call you" page.
+ * Needs config/age.js, config/coverage.js and js/quote-flow.js loaded first.
  */
 (function () {
   var ASK_URL = '/api/ask';
@@ -72,7 +74,7 @@
     return e;
   }
   function short(n) {
-    if (n >= 1000000) return '$' + (Math.round(n / 100000) / 10).toString().replace(/\.0$/, '') + 'M';
+    if (n >= 1000000) return '$' + (Math.round(n / 10000) / 100).toString() + 'M';
     if (n >= 1000) return '$' + Math.round(n / 1000) + 'k';
     return '$' + n;
   }
@@ -86,46 +88,70 @@
     return d;
   }
 
-  // ---------- Ask Rook ----------
-  var ask = document.getElementById('ask'), text = document.getElementById('ask-text');
-  var out = document.getElementById('ask-out'), msg = document.getElementById('ask-msg');
-  var asking = false;
+
+  // ---------- Ask Rook chat ----------
+  var R = window.RookCoverage;
+  var log = document.getElementById('chat-log'), opts = document.getElementById('chat-opts');
+  var reset = document.getElementById('chat-reset'), msg = document.getElementById('ask-msg');
+  var answers = {}, run = 0, busy = false;
+  var PAUSE = reduce ? 0 : 450;
 
   function showMsg(t) { msg.textContent = t; msg.hidden = !t; }
-
-  function thinking() {
-    out.textContent = '';
-    var box = el(out, 'div', null, 'thinking');
-    avatar(box);
-    var s = el(box, 'span', 'Rook is looking at your situation');
-    var dots = el(s, 'span', null, 'dots'); el(dots, 'i'); el(dots, 'i'); el(dots, 'i');
+  function keepInView() {
+    log.scrollTop = log.scrollHeight;
+    var box = document.getElementById('chat').getBoundingClientRect();
+    if (box.bottom > window.innerHeight - 80) window.scrollBy({ top: box.bottom - window.innerHeight + 96, behavior: behavior });
+  }
+  function botRow(withAvatar) {
+    var row = el(log, 'div', null, 'b-row');
+    var av = avatar(row); if (!withAvatar) av.classList.add('ghost');
+    return row;
+  }
+  function say(text) { var row = botRow(true); el(row, 'div', text, 'b-bot'); keepInView(); return row; }
+  function mine(text) { var row = el(log, 'div', null, 'b-row me'); el(row, 'div', text, 'b-me'); keepInView(); }
+  function typing() { var row = botRow(true); var t = el(row, 'div', null, 'typing'); el(t, 'i'); el(t, 'i'); el(t, 'i'); keepInView(); return row; }
+  // Shows the typing dots for a moment, then runs fn (unless the chat was restarted meanwhile).
+  function after(ms, fn) {
+    var mine = run, dots = ms ? typing() : null;
+    setTimeout(function () { if (dots) dots.remove(); if (mine === run) fn(); }, ms);
   }
 
-  function softMessage(t) {
-    out.textContent = '';
-    var box = el(out, 'div', null, 'soft-msg');
-    avatar(box); el(box, 'p', t);
+  function ask(q) {
+    say(q.ask);
+    opts.textContent = '';
+    q.options.forEach(function (o, i) {
+      var b = el(opts, 'button', o[1], 'opt'); b.type = 'button';
+      b.style.animationDelay = (reduce ? 0 : i * 40) + 'ms';
+      b.addEventListener('click', function () { choose(q, o); });
+    });
   }
 
-  function showAnswer(a) {
-    out.textContent = '';
-    var card = el(out, 'div', null, 'ans');
-    var head = el(card, 'div', null, 'head');
-    avatar(head);
-    var body = el(head, 'div'); body.style.flex = '1';
-    el(body, 'p', a.reply, 'reply');
-    var rec = el(body, 'div', null, 'rec');
+  function choose(q, o) {
+    if (busy) return;
+    answers[q.key] = o[0];
+    opts.textContent = '';
+    mine(o[1]);
+    reset.hidden = false;
+    var nq = R.next(answers);
+    if (nq) after(PAUSE, function () { ask(nq); });
+    else finish();
+  }
+
+  function card(parent, a) {
+    var card = el(parent, 'div', null, 'ans');
+    var rec = el(card, 'div', null, 'rec');
     el(rec, 'div', 'Suggested coverage', 'lab');
     var big = el(rec, 'div', null, 'big2');
     var amount = range(a);
     if (amount) { var d1 = el(big, 'div'); el(d1, 'b', amount); el(d1, 'small', 'Coverage amount'); }
     if (a.product_label) { var d2 = el(big, 'div'); el(d2, 'b', a.product_label); el(d2, 'small', 'Coverage type'); }
     if (a.reasons && a.reasons.length) { var ul = el(rec, 'ul'); a.reasons.forEach(function (r) { el(ul, 'li', r); }); }
-    var acts = el(body, 'div', null, 'acts');
+    var acts = el(card, 'div', null, 'acts');
     var go = el(acts, 'button', 'Get my real quotes', 'a1'); go.type = 'button';
     var talk = el(acts, 'a', 'Have an agent call me', 'a2'); talk.href = 'agent-callback.html';
-    el(body, 'p', 'This is an educational estimate, not a quote or offer of coverage. Your licensed agent will confirm the right amount, and the insurance company sets final rates.', 'fine');
+    el(card, 'p', 'An educational estimate, not a quote or offer of coverage. Your licensed agent confirms the right amount, and the insurance company sets final rates.', 'fine');
     go.addEventListener('click', function () { useSuggestion(a); });
+    return card;
   }
 
   // Pre-fills the quote form with the suggestion and opens it at the first question still unanswered.
@@ -141,59 +167,90 @@
     }
     form.querySelector('[name="interest"]').value = a.product_label || '';
     summary.textContent = '';
-    el(summary, 'span', 'Suggested by Ask Rook:');
+    el(summary, 'span', 'Suggested by Rook:');
     el(summary, 'b', [range(a), a.product_label].filter(Boolean).join(' · '));
     summary.hidden = false;
-    out.textContent = '';
     quiz.goToFirstIncomplete();
     openQuote();
   }
 
-  function send(value) {
-    if (asking) return;
+  // All questions answered: the suggestion appears now; Rook's personal note follows.
+  function finish() {
+    var s = R.suggest(answers), mineRun = run;
+    busy = true;
+    after(PAUSE, function () {
+      say('Here’s what I’d suggest as a starting point:');
+      card(botRow(false), s);
+      keepInView();
+      var dots = typing();
+      var shown = Date.now();
+      fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: answers, hp: '' }) })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return {}; })
+        .then(function (j) {
+          var note = (j && j.ok && j.answer && j.answer.reply) || R.summary(answers, s);
+          // Keep the dots up briefly so the note doesn't pop in on top of the card.
+          setTimeout(function () {
+            dots.remove(); busy = false;
+            if (mineRun !== run) return;
+            say(note);
+          }, Math.max(0, (reduce ? 0 : 700) - (Date.now() - shown)));
+        });
+    });
+  }
+
+  function start() {
+    run++; answers = {}; busy = false;
+    log.textContent = ''; opts.textContent = ''; reset.hidden = true; showMsg('');
+    ask(R.QUESTIONS[0]);
+  }
+  reset.addEventListener('click', function () { start(); });
+  start();
+
+  // ---------- typed question (optional) ----------
+  var toggle = document.getElementById('type-toggle');
+  var askForm = document.getElementById('ask'), text = document.getElementById('ask-text');
+  toggle.addEventListener('click', function () {
+    askForm.hidden = !askForm.hidden;
+    toggle.setAttribute('aria-expanded', String(!askForm.hidden));
+    if (!askForm.hidden) text.focus();
+  });
+
+  function sendText(value) {
+    if (busy) return;
     value = (value || '').trim();
-    if (value.length < 3) { showMsg('Tell us a little about your situation first.'); text.focus(); return; }
+    if (value.length < 3) { showMsg('Tell Rook a little about your situation first.'); text.focus(); return; }
     showMsg('');
-    asking = true;
-    var btn = ask.querySelector('[type="submit"]'); btn.disabled = true;
-    thinking();
-    out.scrollIntoView({ behavior: behavior, block: 'nearest' });
-    fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: value, hp: ask.querySelector('[name="hp"]').value }) })
+    run++; busy = true; opts.textContent = ''; reset.hidden = false;
+    mine(value);
+    text.value = ''; askForm.hidden = true; toggle.setAttribute('aria-expanded', 'false');
+    var dots = typing(), mineRun = run;
+    fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: value, hp: askForm.querySelector('[name="hp"]').value }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
       .catch(function () { return {}; })
       .then(function (j) {
-        asking = false; btn.disabled = false;
-        if (j.ok && j.answer) return showAnswer(j.answer);
-        if (j.ok && j.offTopic) return softMessage(j.reply || 'Tell me a little about who depends on you and what you’d like to protect.');
-        if (j.status === 400 && j.error) { out.textContent = ''; return showMsg(j.error); }
-        softMessage((j.status === 429 && j.error) || 'Let’s do this the quick way. Answer a few questions and a licensed agent will take it from here.');
-        openQuote(false);
+        dots.remove(); busy = false;
+        if (mineRun !== run) return;
+        if (j.ok && j.answer) { say(j.answer.reply); card(botRow(false), j.answer); keepInView(); return; }
+        if (j.ok && j.offTopic) { say(j.reply || 'Tell me a little about who depends on you and what you’d like to protect.'); return; }
+        if (j.status === 400 && j.error) { say(j.error); return; }
+        say('Let’s do it the quick way instead. Tap an answer below.');
+        ask(R.next(answers = {}) || R.QUESTIONS[0]);
       });
   }
-
-  ask.addEventListener('submit', function (e) { e.preventDefault(); send(text.value); });
+  askForm.addEventListener('submit', function (e) { e.preventDefault(); sendText(text.value); });
   text.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(text.value); }
-  });
-  text.addEventListener('input', function () { showMsg(''); });
-
-  // The ask box at the bottom of the page hands its question to the one at the top.
-  var ask2 = document.getElementById('ask2'), text2 = document.getElementById('ask2-text');
-  function fromBottom(value) {
-    text.value = value;
-    ask.scrollIntoView({ behavior: behavior, block: 'center' });
-    send(value);
-  }
-  ask2.addEventListener('submit', function (e) { e.preventDefault(); if (text2.value.trim().length < 3) { text2.focus(); return; } fromBottom(text2.value); });
-  text2.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (text2.value.trim().length >= 3) fromBottom(text2.value); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(text.value); }
   });
 
-  // Example chips fill the box and ask right away.
-  document.querySelectorAll('[data-example]').forEach(function (b) {
+  // ---------- bottom of the page: the first question as quick taps ----------
+  var ctaOpts = document.getElementById('cta-opts');
+  R.QUESTIONS[0].options.forEach(function (o) {
+    var b = el(ctaOpts, 'button', o[1], 'opt'); b.type = 'button';
     b.addEventListener('click', function () {
-      var v = b.getAttribute('data-example');
-      if (b.closest('#ask2')) { text2.value = v; fromBottom(v); } else { text.value = v; send(v); }
+      start();
+      document.getElementById('chat').scrollIntoView({ behavior: behavior, block: 'start' });
+      choose(R.QUESTIONS[0], o);
     });
   });
 })();

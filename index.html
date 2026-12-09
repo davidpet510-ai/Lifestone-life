@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://rooklife.com/images/share-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="css/home.css">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "InsuranceAgency", "name": "Rook Life", "url": "https://rooklife.com/", "logo": "https://rooklife.com/icon-512.png", "image": "https://rooklife.com/images/share-card.png", "telephone": "+1-954-205-6233", "email": "policies@lifestonelife.com", "address": {"@type": "PostalAddress", "streetAddress": "2211 E Sample Rd, Suite 205", "addressLocality": "Lighthouse Point", "addressRegion": "FL", "postalCode": "33064", "addressCountry": "US"}, "areaServed": {"@type": "Country", "name": "United States"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "17:00"}]}
@@ -55,39 +55,59 @@
 </header>
 
 <main id="main">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="w">
-    <span class="tag"><b>50+ years</b>in business · now with AI-powered coverage matching</span>
-    <h1 id="hero-title">Life insurance, <span>figured out in minutes.</span></h1>
-    <p class="sub">Meet Rook, our AI coverage guide. Tap a few answers below and see the right type and amount of coverage for you, then a licensed agent makes it official.</p>
-
-    <div class="start" aria-hidden="true">
-      <span class="start-tag"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>Start here</span>
-      <ol class="steps"><li><b>1</b>Tap a few quick answers</li><li><b>2</b>See your suggested coverage</li><li><b>3</b>A licensed agent confirms it</li></ol>
+<section class="hero hero-x" aria-labelledby="hero-title">
+  <div class="hx-bg" aria-hidden="true"></div>
+  <div class="w hx-grid">
+    <div class="hx-copy">
+      <p class="sys"><i class="blink" aria-hidden="true"></i>Rook AI · coverage engine · online</p>
+      <h1 id="hero-title">Life insurance,<br>figured out <em>in minutes.</em></h1>
+      <p class="sub">Rook, our AI coverage engine, turns a few quick taps into your personal coverage estimate. Then a licensed agent, backed by 50+ years in business, makes it official.</p>
+      <ul class="spec">
+        <li><b>~60s</b><span>to your estimate</span></li>
+        <li><b>0</b><span>forms to fill first</span></li>
+        <li><b>50+</b><span>years in business</span></li>
+      </ul>
+      <p class="or" id="or-line">Prefer a form? <button type="button" data-open-quote>Use the quick quote form</button> · or call <a href="tel:+19542056233">(954) 205-6233</a></p>
     </div>
 
-    <div class="chat" id="chat" aria-label="Ask Rook, your coverage guide">
-      <div class="chat-top">
+    <div class="console chat" id="chat" aria-label="Ask Rook, your AI coverage guide">
+      <div class="con-bar chat-top">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div>
-        <div class="who"><b>Ask Rook <span class="ai-badge">AI</span></b><small><i class="live" aria-hidden="true"></i>Online now · free · about 1 minute</small></div>
+        <div class="who"><b>Ask Rook <span class="ai-badge">AI</span></b><small><i class="live" aria-hidden="true"></i>coverage session · free · ~1 min</small></div>
         <button type="button" class="chat-reset" id="chat-reset" hidden>Start over</button>
       </div>
-      <div class="chat-log" id="chat-log" aria-live="polite"></div>
-      <div class="chat-opts" id="chat-opts" role="group" aria-label="Choose an answer"></div>
-      <div class="chat-type">
-        <button type="button" class="chat-type-btn" id="type-toggle" aria-expanded="false" aria-controls="ask">Prefer to type? Describe your situation instead</button>
-        <form class="ask-mini" id="ask" novalidate hidden>
-          <label class="sr" for="ask-text">Describe your situation</label>
-          <textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="e.g. I’m 38, married with two kids, and we have a $350k mortgage."></textarea>
-          <div class="lq-hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
-          <button type="submit" class="go">Ask Rook <i aria-hidden="true"></i></button>
-          <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
-        </form>
+      <div class="con-body">
+        <div class="con-chat">
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="chat-opts" id="chat-opts" role="group" aria-label="Choose an answer"></div>
+        <div class="chat-type">
+          <button type="button" class="chat-type-btn" id="type-toggle" aria-expanded="false" aria-controls="ask">Prefer to type? Describe your situation instead</button>
+          <form class="ask-mini" id="ask" novalidate hidden>
+            <label class="sr" for="ask-text">Describe your situation</label>
+            <textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="e.g. I’m 38, married with two kids, and we have a $350k mortgage."></textarea>
+            <div class="lq-hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+            <button type="submit" class="go">Ask Rook <i aria-hidden="true"></i></button>
+            <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
+          </form>
+        </div>
+        </div>
+        <aside class="con-profile" aria-label="Your coverage profile">
+          <p class="mono-lab"><i class="blink" aria-hidden="true"></i>Live coverage profile</p>
+          <dl class="pf" id="pf"></dl>
+          <div class="pf-bar" aria-hidden="true"><i id="pf-bar"></i></div>
+          <p class="mono-sm" id="pf-count">0 of 5 answered</p>
+          <div class="pf-est" id="pf-est">
+            <p class="mono-lab">Estimate</p>
+            <b id="pf-amt">$ —</b>
+            <span id="pf-type">Answer to calculate</span>
+          </div>
+        </aside>
       </div>
     </div>
+  </div>
+  <div class="w">
     <p class="ask-msg" id="ask-msg" role="alert" hidden></p>
-    <p class="or" id="or-line">Prefer a form? <button type="button" data-open-quote>Use the quick quote form</button> · or call <a href="tel:+19542056233">(954) 205-6233</a></p>
-
     <div class="quote" id="quote" hidden>
       <form class="qz" id="quote-form" data-source="homepage-quote" novalidate>
         <div class="qz-top"><span class="qz-title">Get your free quote</span><span class="qz-count" id="qz-count" aria-live="polite">Step 1 of 5</span></div>
@@ -147,18 +167,10 @@
     </div>
   </div>
 
-  <div class="demo" aria-label="Example of an Ask Rook answer">
-    <div class="win">
-      <div class="bar2"><i></i><i></i><i></i><span>Ask Rook</span><em>Example</em></div>
-      <div class="body">
-        <div class="msg-u msg-pills"><span>Replace my income</span><span>30–39</span><span>Spouse and kids</span><span>$75k–125k</span><span>$300k–500k mortgage</span></div>
-        <div class="msg-a"><div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div><div class="tx">Here’s a solid starting point for a family like yours. Your agent will fine-tune it with real quotes.
-          <div class="rec"><div class="lab">Suggested coverage</div>
-            <div class="big2"><div><b>$1.25M–$1.5M</b><small>Coverage amount</small></div><div><b>25-year term</b><small>Until the kids are grown</small></div></div>
-            <ul><li>Replaces about 10 years of income</li><li>Pays off your mortgage and debts</li><li>Lasts until your kids are grown</li></ul>
-          </div></div></div>
-      </div>
-    </div>
+</section>
+
+<section class="hero-after" aria-label="Real agents, 50+ years">
+  <div class="demo demo2">
     <div class="side">
       <div class="ph2"><img src="images/rook/agent-desk.jpg" alt="A licensed agent meeting with clients" loading="lazy"><div class="chip"><span class="dot" aria-hidden="true"></span><div><b>A licensed agent reviews every match</b><small>Real people, Mon–Fri 9–5 EST</small></div></div></div>
       <div class="yrs"><b>50+</b>years in business. <span>New tools, same trusted service.</span></div>

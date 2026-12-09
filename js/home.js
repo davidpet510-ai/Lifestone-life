@@ -99,8 +99,10 @@
   var PAUSE = reduce ? 0 : 450;
 
   function showMsg(t) { msg.textContent = t; msg.hidden = !t; }
+  var booting = true;   // don't scroll the page while the first question loads
   function keepInView() {
     log.scrollTop = log.scrollHeight;
+    if (booting) return;
     var box = document.getElementById('chat').getBoundingClientRect();
     if (box.bottom > window.innerHeight - 80) window.scrollBy({ top: box.bottom - window.innerHeight + 96, behavior: behavior });
   }
@@ -122,7 +124,9 @@
     say(q.ask);
     opts.textContent = '';
     q.options.forEach(function (o, i) {
-      var b = el(opts, 'button', o[1], 'opt'); b.type = 'button';
+      var b = el(opts, 'button', null, 'opt'); b.type = 'button';
+      el(b, 'kbd', String(i + 1)).setAttribute('aria-hidden', 'true');
+      b.appendChild(document.createTextNode(o[1]));
       b.style.animationDelay = (reduce ? 0 : i * 40) + 'ms';
       b.addEventListener('click', function () { choose(q, o); });
     });
@@ -133,6 +137,7 @@
     answers[q.key] = o[0];
     opts.textContent = '';
     mine(o[1]);
+    profile(q.key);
     RookQuote.track('rook', 'Rook: ' + q.short + ' → ' + o[1]);
     reset.hidden = false;
     var nq = R.next(answers);
@@ -187,6 +192,7 @@
     var convo = R.QUESTIONS.filter(function (q) { return answers[q.key]; }).map(function (q) { return { q: q.short, a: R.label(q.key, answers[q.key]) }; });
     RookQuote.setRook({ answers: convo, suggestion: s, note: '', ai: false, typed: false });
     RookQuote.track('rook', 'Rook suggested ' + [range(s), s.product_label].filter(Boolean).join(' · '));
+    estimate(s);
     after(PAUSE, function () {
       say('Here’s what I’d suggest as a starting point:');
       card(botRow(false), s);
@@ -212,10 +218,53 @@
   function start() {
     run++; answers = {}; busy = false;
     log.textContent = ''; opts.textContent = ''; reset.hidden = true; showMsg('');
+    profile(); estimate(null);
     ask(R.QUESTIONS[0]);
   }
+
+  // ---------- live coverage profile beside the chat ----------
+  var pf = document.getElementById('pf'), pfBar = document.getElementById('pf-bar'), pfCount = document.getElementById('pf-count');
+  var pfEst = document.getElementById('pf-est'), pfAmt = document.getElementById('pf-amt'), pfType = document.getElementById('pf-type');
+  function profile(justSet) {
+    var qs = R.QUESTIONS.filter(function (q) { return answers.goal ? (!q.when || q.when(answers)) : q.key !== 'amount'; });
+    var done = qs.filter(function (q) { return answers[q.key]; }).length, now = R.next(answers);
+    pf.textContent = '';
+    qs.forEach(function (q) {
+      var row = el(pf, 'div', null, (now && now.key === q.key ? 'now' : '') + (justSet === q.key ? ' set' : ''));
+      el(row, 'dt', q.short);
+      var v = answers[q.key] ? R.label(q.key, answers[q.key]) : 'waiting';
+      el(row, 'dd', v, answers[q.key] ? '' : 'wait');
+    });
+    pfBar.style.width = (done / qs.length * 100) + '%';
+    pfCount.textContent = done + ' of ' + qs.length + ' answered';
+  }
+  var countTimer;
+  function estimate(a) {
+    clearInterval(countTimer);
+    pfEst.classList.toggle('ready', !!a);
+    if (!a) { pfAmt.textContent = '$ —'; pfType.textContent = 'Answer to calculate'; return; }
+    pfType.textContent = a.product_label || 'Suggested coverage';
+    var lo = a.coverage_low || a.coverage_high, hi = a.coverage_high, t0 = Date.now(), dur = reduce ? 0 : 900;
+    function frame() {
+      var k = dur ? Math.min(1, (Date.now() - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      pfAmt.textContent = range({ coverage_low: Math.round(lo * e / 1000) * 1000, coverage_high: Math.round(hi * e / 1000) * 1000 }) || '$ —';
+      if (k >= 1) { clearInterval(countTimer); pfAmt.textContent = range(a); }
+    }
+    frame(); if (dur) countTimer = setInterval(frame, 30);
+  }
+
+  // Number keys pick an answer while the console is on screen.
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    var r = document.getElementById('chat').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    var b = opts.querySelectorAll('.opt')[Number(e.key) - 1];
+    if (b) { e.preventDefault(); b.click(); }
+  });
   reset.addEventListener('click', function () { RookQuote.track('rook', 'Started over with Rook'); start(); });
   start();
+  booting = false;
 
   // ---------- typed question (optional) ----------
   var toggle = document.getElementById('type-toggle');
@@ -246,6 +295,8 @@
           say(j.answer.reply); card(botRow(false), j.answer); keepInView();
           RookQuote.setRook({ answers: [], suggestion: j.answer, note: j.answer.reply, ai: true, typed: true });
           RookQuote.track('rook', 'Rook suggested ' + [range(j.answer), j.answer.product_label].filter(Boolean).join(' · '));
+          pfCount.textContent = 'From your own words'; pfBar.style.width = '100%';
+          estimate(j.answer);
           return;
         }
         if (j.ok && j.offTopic) { say(j.reply || 'Tell me a little about who depends on you and what you’d like to protect.'); return; }

@@ -1933,7 +1933,7 @@
     return '<li class="task' + (over ? ' is-over' : '') + (t.done_at ? ' is-done' : '') + '" data-task="' + esc(t.id) + '">' +
       '<input type="checkbox" class="tk-check" data-done aria-label="Mark ' + esc(t.title) + ' as done"' + (t.done_at ? ' checked' : '') + '>' +
       '<span class="tk-kind tk-' + esc(t.kind) + '">' + esc(TASK_KINDS[t.kind] || t.kind) + '</span>' +
-      '<div class="tk-main"><b>' + esc(t.title) + '</b><small>' + bits.join(' · ') + '</small>' +
+      '<div class="tk-main"><b>' + esc(t.title) + (t.auto_step ? ' <span class="tk-auto" title="Added automatically. The next attempt appears when you mark this done.">Auto</span>' : '') + '</b><small>' + bits.join(' · ') + '</small>' +
       (t.notes && !o.compact ? '<span class="tk-notes">' + esc(t.notes) + '</span>' : '') + '</div>' +
       '<div class="tk-acts">' + (tel && !t.done_at && t.kind === 'call' && !o.compact ? '<a class="btn btn-ghost btn-sm" href="tel:+1' + esc(tel) + '" data-call="' + esc(l.id) + '">Call</a>' : '') +
       '<button type="button" class="ad-link-btn" data-edit>Edit</button></div></li>';
@@ -1949,8 +1949,9 @@
         var r = await sb.rpc('task_set_done', { p_id: t.id, p_done: done });
         if (r.error) { e.target.checked = !done; li.classList.toggle('is-done', !done); return toast(niceError(r.error), 'err'); }
         t.done_at = done ? new Date().toISOString() : null;
+        if (done && t.auto_step) await loadExtras().catch(function () {});   // picks up the next automatic call attempt
         updateTaskBadge();
-        toast(done ? 'Done. Nice work.' : 'Task reopened.', 'ok');
+        toast(done ? (t.auto_step ? (t.auto_step < 6 ? 'Done. If they still need a call, the next attempt is on your list.' : 'Done. That was the last automatic call attempt.') : 'Done. Nice work.') : 'Task reopened.', 'ok');
         setTimeout(after, 500);
       });
       $('[data-edit]', li).addEventListener('click', function () { taskModal({ task: t, onSave: after }); });

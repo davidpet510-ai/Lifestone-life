@@ -56,7 +56,7 @@ Lead statuses are in [config/lead-statuses.js](config/lead-statuses.js).
 ### One-time setup
 
 1. **Create a Supabase project** (free tier is fine). Pick the US East region.
-2. **Run the database setup:** Supabase → SQL Editor → New query → paste all of `supabase/schema.sql` → Run. (Or run `supabase/parts/1` to `5` in order.)
+2. **Run the database setup:** Supabase → SQL Editor → New query → paste all of `supabase/schema.sql` → Run. (Or run `supabase/parts/1` to `6` in order.)
 3. **Auth settings** (Supabase → Authentication):
    - Sign In / Providers → Email: turn **off** "Allow new users to sign up" (only invited people get in).
    - URL Configuration: Site URL `https://rooklife.com/admin/` (your live address), and add it, plus your `*.vercel.app` address while testing, to Redirect URLs.
@@ -90,6 +90,10 @@ Each person picks email and/or text alerts on the dashboard's **Settings** page.
 Mark `SUPABASE_SERVICE_ROLE_KEY`, `LEAD_SIGNING_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `TWILIO_AUTH_TOKEN` as **Sensitive** in Vercel. After adding or changing any variable, redeploy so the functions pick it up.
 
 Task reminders run every 15 minutes, which needs Vercel's Pro plan (Hobby only allows once a day).
+
+### Automatic call tasks
+
+Every new website lead gets a "Call" task right away (attempt 1 of 6). Marking it done adds the next attempt: 3 hours, then 1, 2, 4 and 7 days later, always inside office hours (Mon–Fri 9–5 Eastern). The calls stop when the lead leaves the "New" stage, is marked do-not-contact, or the open task is removed. Tasks go to the lead's agent (or the first admin while unassigned) and follow the lead when it's reassigned. Spreadsheet imports don't get them. Set up in `supabase/parts/6-auto-call-tasks.sql`.
 
 ### Common admin tasks
 

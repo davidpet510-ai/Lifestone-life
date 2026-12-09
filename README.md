@@ -56,7 +56,7 @@ Lead statuses are in [config/lead-statuses.js](config/lead-statuses.js).
 ### One-time setup
 
 1. **Create a Supabase project** (free tier is fine). Pick the US East region.
-2. **Run the database setup:** Supabase → SQL Editor → New query → paste all of `supabase/schema.sql` → Run. (Or run `supabase/parts/1` to `6` in order.)
+2. **Run the database setup:** Supabase → SQL Editor → New query → paste all of `supabase/schema.sql` → Run. (Or run `supabase/parts/1` to `7` in order.)
 3. **Auth settings** (Supabase → Authentication):
    - Sign In / Providers → Email: turn **off** "Allow new users to sign up" (only invited people get in).
    - URL Configuration: Site URL `https://rooklife.com/admin/` (your live address), and add it, plus your `*.vercel.app` address while testing, to Redirect URLs.

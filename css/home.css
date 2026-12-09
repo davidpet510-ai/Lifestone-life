@@ -476,3 +476,36 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .console .opt kbd{display:none}
   .console .chat-reset{display:none}
 }
+
+/* ================= Desktop: same flow as phones (headline + one button, Rook unfolds question-first) ================= */
+@media (min-width:641px){
+  .hero-x{text-align:center;padding:88px 0 96px}
+  .hx-grid{grid-template-columns:1fr;gap:0;max-width:900px;margin:0 auto}
+  .hx-copy{display:flex;flex-direction:column;align-items:center}
+  .hero-x h1{font-size:76px;margin:24px 0 18px}
+  .hero-x .sub{font-size:20px;max-width:560px;margin:0 auto}
+  .hero-x .spec,.hero-x .or{display:none}
+  .m-start{display:inline-flex;align-items:center;gap:16px;margin:36px auto 0;background:var(--ink);color:#fff;border:0;border-radius:20px;padding:18px 20px 18px 16px;text-align:left;cursor:pointer;box-shadow:0 24px 50px -22px rgba(15,26,43,.6);transition:transform .15s,box-shadow .15s}
+  .m-start:hover{transform:translateY(-2px);box-shadow:0 30px 60px -22px rgba(15,26,43,.65)}
+  .m-start img{width:48px;height:48px;border-radius:13px;background:#fff;padding:2px;flex:none}
+  .m-start b{display:block;font-size:19px;font-weight:700}
+  .m-start small{display:block;color:#B9C4D4;font-size:13.5px;margin-top:2px}
+  .m-start i{margin-left:28px;width:36px;height:36px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+  .m-trust{display:block;font-size:13.5px;color:var(--muted);margin:16px 0 0}
+  .hero-x:not(.rook-open) .console{display:none}
+  .hero-x.rook-open .m-start,.hero-x.rook-open .m-trust{display:none}
+  .hero-x.rook-open .hx-grid{gap:34px}
+  /* Rook, question-first */
+  .console{border:0;box-shadow:none;border-radius:0;background:transparent;overflow:visible;text-align:left;max-width:760px;width:100%;margin:0 auto;animation:rise .4s ease-out}
+  .con-bar,.con-profile,.console .chat-type{display:none}
+  .con-body{display:block;min-height:0}
+  .console .chat-log{padding:0;max-height:none;overflow:visible}
+  .console .b-row:first-child{flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .console .b-row:first-child .av{width:56px;height:56px;border-radius:16px}
+  .console .b-row:first-child .b-bot{background:none;padding:0;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;max-width:100%}
+  .console .chat-opts{padding:22px 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .console .opt{justify-content:center;padding:18px 14px;font-size:17px;border-radius:16px}
+  .console .b-bot{font-size:17px}
+  .console .b-me{font-size:16px}
+  .console .ans.result{max-width:560px}
+}

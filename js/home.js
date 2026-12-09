@@ -356,7 +356,7 @@
   // Floating "Ask Rook" button once the chat has scrolled out of view (desktop only, via CSS).
   var fab = document.querySelector('.fab');
   if (fab && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { fab.hidden = es[0].isIntersecting || es[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe(chatBox);
+    new IntersectionObserver(function (es) { fab.hidden = !heroEl.classList.contains('rook-open') || es[0].isIntersecting || es[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe(chatBox);
   }
 
   // ---------- bottom of the page: the first question as quick taps ----------

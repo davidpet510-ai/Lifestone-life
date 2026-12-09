@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var S = window.LifestoneStatuses;
+  var S = window.RookStatuses;
   var IDLE_MINUTES = 60;          // sign out after this long without activity (unless "keep me signed in")
   var REMEMBER_DAYS = 30;         // "keep me signed in" lasts this long, then sign in once more
   var REMEMBER_KEY = 'lq_crm_remember';

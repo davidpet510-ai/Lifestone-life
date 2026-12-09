@@ -1,5 +1,5 @@
 /*
- * Lifestone Life quote flow (browser side).
+ * Rook Life quote flow (browser side).
  * - Runs any quiz form marked with data-lq-steps (homepage hero card and the quote section)
  * - Validates each step, then sends everyone to the "an agent will call you" page
  * - Saves every lead through the "lead" server function (/api/lead) before moving on
@@ -85,7 +85,7 @@
   // ---------- quiz ----------
   function initQuiz(form, opts) {
     opts = opts || {};
-    var Age = window.LifestoneAge;
+    var Age = window.RookAge;
     var steps = [].slice.call(form.querySelectorAll('[data-lq-step]'));
     var current = 0, sending = false;
 
@@ -233,7 +233,7 @@
   captureVisit();
   flushQueue();
 
-  window.LifestoneQuote = {
+  window.RookQuote = {
     initQuiz: initQuiz, sendLead: sendLead, beacon: beacon, flushQueue: flushQueue,
     getLead: function () { return read('sessionStorage', 'lq_lead'); },
     setLead: function (v) { write('sessionStorage', 'lq_lead', v); },

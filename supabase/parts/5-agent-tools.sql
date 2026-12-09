@@ -1,4 +1,4 @@
--- Lifestone CRM setup, part 5: agent tools. Run after parts 1–4. Safe to run again.
+-- Rook Life CRM setup, part 5: agent tools. Run after parts 1–4. Safe to run again.
 --
 --   * more client details on a lead (birthday, city/zip, hot/warm/cold, tags, do-not-contact, attempts)
 --   * tasks and appointments (follow-ups with due dates and reminders)
@@ -98,19 +98,19 @@ insert into public.templates (channel, name, subject, body)
 select v.channel, v.name, v.subject, v.body
 from (values
   ('sms', 'First contact', '',
-   'Hi {first_name}, this is {my_name} with Lifestone Life. I got your request for a life insurance quote. Is now a good time for a quick call? You can also reach me at {my_phone}. Reply STOP to opt out.'),
+   'Hi {first_name}, this is {my_name} with Rook Life. I got your request for a life insurance quote. Is now a good time for a quick call? You can also reach me at {my_phone}. Reply STOP to opt out.'),
   ('sms', 'Sorry I missed you', '',
-   'Hi {first_name}, {my_name} from Lifestone Life. Sorry I missed you! When is a good time today or tomorrow to go over your quote? It only takes a few minutes.'),
+   'Hi {first_name}, {my_name} from Rook Life. Sorry I missed you! When is a good time today or tomorrow to go over your quote? It only takes a few minutes.'),
   ('sms', 'Quote ready', '',
-   'Hi {first_name}, your life insurance quote is ready. Want me to walk you through it? Call or text me at {my_phone}. - {my_name}, Lifestone Life'),
+   'Hi {first_name}, your life insurance quote is ready. Want me to walk you through it? Call or text me at {my_phone}. - {my_name}, Rook Life'),
   ('sms', 'Application update', '',
-   'Hi {first_name}, quick update from {my_name} at Lifestone Life: your application is moving along. I''ll let you know as soon as the carrier gets back to us.'),
-  ('email', 'Your quote', 'Your life insurance quote from Lifestone Life',
-   E'Hi {first_name},\n\nThanks for reaching out to Lifestone Life. I''d love to go over your options for {coverage} of coverage. It usually takes about 10 minutes.\n\nWhat time works best for a quick call? You can also reach me directly at {my_phone}.\n\nThank you,\n{my_name}\nLifestone Life'),
+   'Hi {first_name}, quick update from {my_name} at Rook Life: your application is moving along. I''ll let you know as soon as the carrier gets back to us.'),
+  ('email', 'Your quote', 'Your life insurance quote from Rook Life',
+   E'Hi {first_name},\n\nThanks for reaching out to Rook Life. I''d love to go over your options for {coverage} of coverage. It usually takes about 10 minutes.\n\nWhat time works best for a quick call? You can also reach me directly at {my_phone}.\n\nThank you,\n{my_name}\nRook Life'),
   ('email', 'Policy issued', 'Your policy has been issued',
-   E'Hi {first_name},\n\nGreat news: your policy has been issued. Thank you for trusting our family with yours.\n\nIf you have any questions, or anything changes in your life, reach out to me anytime at {my_phone}.\n\nThank you,\n{my_name}\nLifestone Life'),
+   E'Hi {first_name},\n\nGreat news: your policy has been issued. Thank you for trusting us with yours.\n\nIf you have any questions, or anything changes in your life, reach out to me anytime at {my_phone}.\n\nThank you,\n{my_name}\nRook Life'),
   ('email', 'Annual review', 'Time for a quick coverage check-up',
-   E'Hi {first_name},\n\nIt''s been about a year, so I wanted to check in. Have there been any changes, like a new home, a new baby, or a new job? A quick review makes sure your coverage still fits your family.\n\nReply here or call me at {my_phone} to set up a time.\n\nThank you,\n{my_name}\nLifestone Life')
+   E'Hi {first_name},\n\nIt''s been about a year, so I wanted to check in. Have there been any changes, like a new home, a new baby, or a new job? A quick review makes sure your coverage still fits your family.\n\nReply here or call me at {my_phone} to set up a time.\n\nThank you,\n{my_name}\nRook Life')
 ) as v (channel, name, subject, body)
 where not exists (select 1 from public.templates t where t.created_by is null and t.name = v.name);
 

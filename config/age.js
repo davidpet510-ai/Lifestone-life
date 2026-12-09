@@ -4,7 +4,7 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.LifestoneAge = factory();
+  else root.RookAge = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   // Whole years between a YYYY-MM-DD date of birth and today.
   function ageFromDob(dob, today) {

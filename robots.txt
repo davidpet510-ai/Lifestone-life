@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 
-Sitemap: https://lifestonelife.com/sitemap.xml
+Sitemap: https://rooklife.com/sitemap.xml

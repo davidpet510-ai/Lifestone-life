@@ -1,4 +1,4 @@
--- Lifestone CRM setup, part 1 of 3. Run the parts in order (1, 2, 3).
+-- Rook Life CRM setup, part 1 of 3. Run the parts in order (1, 2, 3).
 -- Same contents as supabase/schema.sql, split up so each run is small. Safe to run again.
 
 create extension if not exists pgcrypto;

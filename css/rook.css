@@ -1,0 +1,36 @@
+/* Rook Life header, footer and finishing touches for the inner pages. Loaded after site.css and heritage.css. */
+:root{--rk-ink:#0F1A2B;--rk-navy:#14263F;--rk-body:#55606F;--rk-muted:#8C96A5;--rk-line:#E6E9EF;--rk-amber:#F2A541}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em}
+.rk-w{max-width:1200px;margin:0 auto;padding:0 28px}
+.rk-top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.rk-top.scrolled{border-color:var(--rk-line)}
+.rk-top .rk-w{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.rk-brand img{height:34px;width:auto;display:block}
+.rk-nav{display:flex;gap:30px;font-size:15px;font-weight:500}
+.rk-nav a{color:var(--rk-ink);text-decoration:none}
+.rk-nav a:hover{color:#B26F0E}
+.rk-r{display:flex;gap:10px;align-items:center}
+.rk-pill{border-radius:999px;padding:11px 19px;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;line-height:1.2}
+.rk-line{border:1px solid var(--rk-line);color:var(--rk-ink)}
+.rk-dark{background:var(--rk-ink);color:#fff}
+.rk-dark:hover{background:var(--rk-navy);color:#fff}
+.rk-ft{padding:56px 0 40px;font-size:14px;line-height:1.6;color:var(--rk-body);border-top:1px solid var(--rk-line);background:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.rk-ft-top{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:40px}
+.rk-ft-top img{height:32px;width:auto;display:block;margin-bottom:14px}
+.rk-ft-top p{margin:0}
+.rk-h{font-weight:700;color:var(--rk-ink);margin:0 0 10px!important}
+.rk-col a,.rk-col span{display:block;padding:3px 0;color:var(--rk-body);text-decoration:none}
+.rk-col a:hover{color:var(--rk-ink)}
+.rk-legal{margin-top:40px;padding-top:24px;border-top:1px solid var(--rk-line);font-size:12.5px;color:var(--rk-muted)}
+.rk-legal p{margin:0 0 10px}
+.rk-legal a{color:inherit;text-decoration:underline}
+.rk-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:1000px){.rk-nav{display:none}.rk-ft-top{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+  .rk-w{padding:0 16px}
+  .rk-top .rk-w{height:64px}
+  .rk-brand img{height:28px}
+  .rk-line{display:none}
+  .rk-ft-top{grid-template-columns:1fr}
+}

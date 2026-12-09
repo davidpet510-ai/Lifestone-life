@@ -1,4 +1,4 @@
--- Lifestone CRM setup, part 4: files attached to leads. Run after parts 1–3. Safe to run again.
+-- Rook Life CRM setup, part 4: files attached to leads. Run after parts 1–3. Safe to run again.
 --
 -- Files live in a PRIVATE storage bucket, one folder per lead: lead-files/<lead id>/<file>.
 -- You can see, download and upload a lead's files only if you can see the lead.

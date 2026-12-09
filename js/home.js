@@ -24,7 +24,7 @@
   var count = document.getElementById('qz-count'), bar = document.getElementById('qz-bar');
   var summary = document.getElementById('qz-sum');
   var started = false;
-  var quiz = LifestoneQuote.initQuiz(form, { onStep: function (i, n) {
+  var quiz = RookQuote.initQuiz(form, { onStep: function (i, n) {
     count.textContent = 'Step ' + (i + 1) + ' of ' + n;
     bar.style.width = ((i + 1) / n * 100) + '%';
     if (started && !quote.hidden) form.scrollIntoView({ behavior: behavior, block: 'start' });

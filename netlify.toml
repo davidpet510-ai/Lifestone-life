@@ -1,0 +1,11 @@
+# The site now runs on Vercel at rooklife.com (see vercel.json).
+# This file only tells the old Netlify site (lifestonelife.com) to forward every visitor
+# to the same page on rooklife.com, so old links, bookmarks and ads keep working.
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "https://rooklife.com/:splat"
+  status = 301
+  force = true

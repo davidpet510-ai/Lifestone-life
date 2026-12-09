@@ -5,6 +5,7 @@ Static site hosted on Vercel. No build step. Lead handling runs in Vercel Functi
 - `api/lead.js`, `api/admin.js`, `api/task-reminders.js`: thin Vercel wrappers. The logic lives in `api/_handlers/`, shared helpers in `api/_lib/` (files starting with `_` are never published or turned into endpoints).
 - `api/ask.js`: **Ask Rook**, the homepage AI coverage suggestion (Claude). Needs `ANTHROPIC_API_KEY`; without it the homepage simply opens the quote form.
 - `vercel.json`: redirects, security headers, and the every-15-minutes task reminder schedule.
+- `netlify.toml`: only forwards the old Netlify site (lifestonelife.com) to rooklife.com.
 - `.vercelignore`: keeps notes (`*.md`) and `supabase/` off the website.
 
 ## Pages

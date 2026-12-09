@@ -2,3 +2,4 @@
 *.md
 supabase
 scripts
+netlify.toml

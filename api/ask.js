@@ -74,11 +74,11 @@ const SCHEMA = {
   }
 };
 
-const NOTE_SYSTEM = `You are "Rook", the coverage guide on the website of Rook Life, a licensed life insurance agency that has been in business for over 50 years. A visitor just answered a few multiple-choice questions, and the website already worked out a suggested starting point with a standard rule of thumb. Write the short note Rook says next.
+const NOTE_SYSTEM = `You are "Rook", the coverage guide on the website of Rook Life, a licensed life insurance agency that has been in business for over 50 years. A visitor just answered a few quick multiple-choice questions (some optional ones may be skipped), and the website already worked out a suggested starting point with a standard rule of thumb. Write the short note Rook says next.
 
 The note:
 - Two or three short, warm sentences, written to the visitor ("you"), like a friendly agent texting them.
-- Explain in plain English why this type and amount fit what they told you. Refer to their answers naturally.
+- Explain in plain English why this type and amount fit what they told you. Refer to their answers naturally. Never mention skipped questions.
 - Use the suggested amount and type exactly as given. Don't change, add or round numbers.
 - End by saying a licensed agent will confirm it with real quotes.
 - No prices or premiums, no promises of approval, no medical or tax advice, no insurance company names, no jargon, no emoji.`;
@@ -100,7 +100,7 @@ function cleanAnswers(raw) {
 function describe(answers, s) {
   const lines = Coverage.QUESTIONS
     .filter((q) => answers[q.key])
-    .map((q) => '- ' + q.ask.replace(/^Hi, I’m Rook\. .*? (?=What)/, '') + ' ' + Coverage.label(q.key, answers[q.key]));
+    .map((q) => '- ' + q.short + ': ' + Coverage.label(q.key, answers[q.key]));
   const amount = s.coverage_low === s.coverage_high ? Coverage.money(s.coverage_high) : Coverage.money(s.coverage_low) + ' to ' + Coverage.money(s.coverage_high);
   return 'Their answers:\n' + lines.join('\n') +
     '\n\nSuggested starting point: ' + amount + ' of ' + s.product_label + '.\nWhy it fits: ' + s.reasons.join('; ') + '.';

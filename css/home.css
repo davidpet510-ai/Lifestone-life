@@ -422,3 +422,6 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .top .p-dark{display:none}
   .demo2 .side{grid-template-columns:1fr}
 }
+
+.console .opt-skip{border-style:dashed;color:var(--muted)}
+.console .opt-skip:hover{color:var(--ink)}

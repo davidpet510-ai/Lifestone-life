@@ -124,7 +124,7 @@
     say(q.ask);
     opts.textContent = '';
     q.options.forEach(function (o, i) {
-      var b = el(opts, 'button', null, 'opt'); b.type = 'button';
+      var b = el(opts, 'button', null, 'opt' + (o[0] === 'skip' ? ' opt-skip' : '')); b.type = 'button';
       el(b, 'kbd', String(i + 1)).setAttribute('aria-hidden', 'true');
       b.appendChild(document.createTextNode(o[1]));
       b.style.animationDelay = (reduce ? 0 : i * 40) + 'ms';
@@ -136,7 +136,7 @@
     if (busy) return;
     answers[q.key] = o[0];
     opts.textContent = '';
-    mine(o[1]);
+    mine(o[0] === 'skip' ? 'Skip' : o[1]);
     profile(q.key);
     RookQuote.track('rook', 'Rook: ' + q.short + ' → ' + o[1]);
     reset.hidden = false;
@@ -226,12 +226,12 @@
   var pf = document.getElementById('pf'), pfBar = document.getElementById('pf-bar'), pfCount = document.getElementById('pf-count');
   var pfEst = document.getElementById('pf-est'), pfAmt = document.getElementById('pf-amt'), pfType = document.getElementById('pf-type');
   function profile(justSet) {
-    var qs = R.QUESTIONS.filter(function (q) { return answers.goal ? (!q.when || q.when(answers)) : q.key !== 'amount'; });
+    var qs = R.QUESTIONS.filter(function (q) { return !q.when || q.when(answers); });
     var done = qs.filter(function (q) { return answers[q.key]; }).length, now = R.next(answers);
     pf.textContent = '';
     qs.forEach(function (q) {
       var row = el(pf, 'div', null, (now && now.key === q.key ? 'now' : '') + (justSet === q.key ? ' set' : ''));
-      el(row, 'dt', q.short);
+      el(row, 'dt', q.short + (q.optional ? ' (optional)' : ''));
       var v = answers[q.key] ? R.label(q.key, answers[q.key]) : 'waiting';
       el(row, 'dd', v, answers[q.key] ? '' : 'wait');
     });

@@ -11,7 +11,7 @@
   // Each question: the answers a visitor can tap. `when` hides a question that doesn't apply;
   // `optional` questions offer a Skip and only appear when they'd change the estimate.
   var QUESTIONS = [
-    { key: 'age', short: 'Age', ask: 'Hi, I’m Rook. Let’s start easy: how old are you?',
+    { key: 'age', short: 'Age', ask: 'Hi, I’m Rook. How old are you?',
       options: [['u30', 'Under 30'], ['30s', '30–39'], ['40s', '40–49'], ['50s', '50–59'], ['60s', '60–69'], ['70p', '70+']] },
     { key: 'family', short: 'Who counts on them', ask: 'Who counts on your income?',
       options: [['partner', 'My spouse or partner'], ['kids', 'My kids'], ['both', 'Spouse and kids'], ['none', 'No one']] },

@@ -145,15 +145,30 @@
     else finish();
   }
 
+  // Animates an amount range from zero up to the final numbers.
+  function countUp(node, a) {
+    var lo = a.coverage_low || a.coverage_high, hi = a.coverage_high, t0 = Date.now(), dur = reduce ? 0 : 1000;
+    (function frame() {
+      var k = dur ? Math.min(1, (Date.now() - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      node.textContent = k >= 1 ? range(a) : range({ coverage_low: Math.round(lo * e / 1000) * 1000, coverage_high: Math.round(hi * e / 1000) * 1000 });
+      if (k < 1) requestAnimationFrame(frame);
+    })();
+  }
+
+  // Rook's result, shown right in the chat: icon, the estimate in big type, why, and next steps.
   function card(parent, a) {
-    var card = el(parent, 'div', null, 'ans');
-    var rec = el(card, 'div', null, 'rec');
-    el(rec, 'div', 'Suggested coverage', 'lab');
-    var big = el(rec, 'div', null, 'big2');
-    var amount = range(a);
-    if (amount) { var d1 = el(big, 'div'); el(d1, 'b', amount); el(d1, 'small', 'Coverage amount'); }
-    if (a.product_label) { var d2 = el(big, 'div'); el(d2, 'b', a.product_label); el(d2, 'small', 'Coverage type'); }
-    if (a.reasons && a.reasons.length) { var ul = el(rec, 'ul'); a.reasons.forEach(function (r) { el(ul, 'li', r); }); }
+    var card = el(parent, 'div', null, 'ans result');
+    var head = el(card, 'div', null, 'res-head');
+    var ic = el(head, 'div', null, 'res-ic');
+    ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>';
+    var ht = el(head, 'div');
+    el(ht, 'p', 'Your estimate is ready', 'res-lab');
+    el(ht, 'p', 'Based on your answers', 'res-sub');
+    var amt = el(card, 'p', null, 'res-amt');
+    var num = el(amt, 'b', range(a) || '');
+    if (a.product_label) el(amt, 'span', a.product_label, 'res-type');
+    if (range(a)) countUp(num, a);
+    if (a.reasons && a.reasons.length) { var ul = el(card, 'ul', null, 'res-why'); a.reasons.forEach(function (r) { el(ul, 'li', r); }); }
     var acts = el(card, 'div', null, 'acts');
     var go = el(acts, 'button', 'Get my real quotes', 'a1'); go.type = 'button';
     var talk = el(acts, 'a', 'Have an agent call me', 'a2'); talk.href = 'agent-callback.html';
@@ -194,8 +209,7 @@
     RookQuote.track('rook', 'Rook suggested ' + [range(s), s.product_label].filter(Boolean).join(' · '));
     estimate(s);
     after(PAUSE, function () {
-      say('Here’s what I’d suggest as a starting point:');
-      card(botRow(false), s);
+      var resCard = card(botRow(true), s);
       keepInView();
       var dots = typing();
       var shown = Date.now();
@@ -210,6 +224,8 @@
             dots.remove(); busy = false;
             if (mineRun !== run) return;
             say(note);
+            log.scrollTop = Math.max(0, resCard.parentNode.offsetTop - 12);   // keep the estimate in view
+            if (window.innerWidth <= 640) window.scrollTo({ top: resCard.getBoundingClientRect().top + window.scrollY - 80, behavior: behavior });
           }, Math.max(0, (reduce ? 0 : 700) - (Date.now() - shown)));
         });
     });

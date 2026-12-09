@@ -360,7 +360,7 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 .con-bar .chat-reset{color:var(--ink);border:1px solid #E4E7EC;background:#fff;font-size:12.5px;font-weight:500}
 .con-body{display:grid;grid-template-columns:1.5fr 1fr;min-height:430px}
 .con-chat{display:flex;flex-direction:column;min-width:0}
-.console .chat-log{padding:20px 18px 4px;max-height:440px;overflow-y:auto;scrollbar-width:thin}
+.console .chat-log{padding:20px 18px 4px;max-height:500px;overflow-y:auto;scrollbar-width:thin;position:relative}
 .console .b-bot{background:#F4F5F7;border:0;color:var(--ink);font-size:15px}
 .console .b-me{background:var(--ink);color:#fff;font-weight:500}
 .console .typing{background:#F4F5F7;border:0}
@@ -425,3 +425,21 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 
 .console .opt-skip{border-style:dashed;color:var(--muted)}
 .console .opt-skip:hover{color:var(--ink)}
+
+/* Rook's result message */
+.console .ans.result{flex:1;border:1px solid #E4E7EC;border-radius:18px 18px 18px 6px;padding:18px;background:#fff;box-shadow:0 10px 30px -16px rgba(15,26,43,.25);animation:rise .35s ease-out}
+.res-head{display:flex;align-items:center;gap:12px}
+.res-ic{width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--amber);display:grid;place-items:center;flex:none;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+.res-ic svg{width:22px;height:22px}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.res-lab{font-size:15px;font-weight:700;color:var(--ink);margin:0}
+.res-sub{font-size:12.5px;color:var(--muted);margin:0}
+.res-amt{margin:16px 0 4px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.res-amt b{font-size:38px;font-weight:800;letter-spacing:-.035em;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
+.res-type{font-size:13px;font-weight:600;color:#B26F0E;background:#FFF4E3;border-radius:999px;padding:4px 11px}
+.res-why{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.res-why li{padding:6px 0;border-top:1px solid #EEF0F3;color:var(--ink)}
+.res-why li::before{content:"✓  ";color:var(--green);font-weight:800}
+.console .ans.result .acts{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.res-ic{animation:none}}
+@media (max-width:640px){.res-amt b{font-size:30px}.console .ans.result{padding:14px}}

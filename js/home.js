@@ -179,11 +179,13 @@
     ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>';
     var ht = el(head, 'div');
     el(ht, 'p', 'Your suggested coverage', 'res-lab');
-    el(ht, 'p', 'How much coverage Rook suggests, based on your answers', 'res-sub');
+    el(ht, 'p', 'How much life insurance Rook suggests for you', 'res-sub');
+    el(card, 'p', 'Suggested coverage amount', 'res-k');
     var amt = el(card, 'p', null, 'res-amt');
     var num = el(amt, 'b', range(a) || '');
-    if (a.product_label) el(amt, 'span', a.product_label, 'res-type');
+    if (a.product_label) el(amt, 'span', 'Suggested type: ' + a.product_label, 'res-type');
     if (range(a)) countUp(num, a);
+    el(card, 'p', 'This is the amount of coverage that fits your answers, not a price. Your agent will get your real monthly price.', 'res-note');
     if (a.reasons && a.reasons.length) { var ul = el(card, 'ul', null, 'res-why'); a.reasons.forEach(function (r) { el(ul, 'li', r); }); }
     var acts = el(card, 'div', null, 'acts');
     var go = el(acts, 'button', 'Get my real quotes', 'a1'); go.type = 'button';

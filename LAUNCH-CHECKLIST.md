@@ -77,4 +77,4 @@ The growth plan (database, landing pages, SEO, reviews) is in `ROADMAP.md`.
 - [x] CRM: leads, board, tasks and reminders, policies, reports, templates, files, archive, search, and "Found us via" source tracking
 - [x] Every lead handled by a licensed agent (online application removed)
 - [x] SEO basics: sitemap, robots.txt, canonical tags, business details and FAQ markup for Google
-- [x] Contact email policies@lifestonelife.com everywhere on the site (david@lifestonelife.com is an alias)
+- [x] Contact email policies@rooklife.com everywhere on the site

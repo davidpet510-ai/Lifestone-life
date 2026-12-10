@@ -509,3 +509,55 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .console .b-me{font-size:16px}
   .console .ans.result{max-width:560px}
 }
+
+/* ---------- Scroll effects (js/fx.js). Only active when html.fx is set. ---------- */
+.fx .fx-up{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.fx .fx-up.in{opacity:1;transform:none}
+.fx .fx-row{opacity:0;transform:translateX(-14px);transition:opacity .5s ease var(--d,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.fx .fx-row.in{opacity:1;transform:none}
+.fx .fx-row .y{display:inline-block;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.8,.5,1) calc(var(--d,0ms) + 250ms)}
+.fx .fx-row.in .y{transform:scale(1)}
+.fx .tbl.in .us{background-image:linear-gradient(90deg,rgba(242,165,65,.0),rgba(242,165,65,.12),rgba(242,165,65,0));background-size:200% 100%;animation:fx-shine 2.4s ease 1s 1 both}
+@keyframes fx-shine{from{background-position:120% 0}to{background-position:-80% 0}}
+
+/* How-it-works icons: tile pops, line art draws in, then a signature move */
+.fx .fx-ic{position:relative;transform:scale(.6) rotate(-12deg);opacity:0;transition:transform .7s cubic-bezier(.3,1.6,.5,1) .15s,opacity .4s ease .15s}
+.fx .fx-ic.in{transform:none;opacity:1}
+.fx .fx-ic path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s ease .45s}
+.fx .fx-ic.in path{stroke-dashoffset:0}
+.fx-dots{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:3px}
+.fx-dots i{width:3px;height:3px;border-radius:50%;background:#fff;opacity:0}
+.fx .fx-ic1.in .fx-dots i{animation:fx-type 1.4s ease-in-out 1.5s infinite}
+.fx .fx-ic1.in .fx-dots i:nth-child(2){animation-delay:1.7s}.fx .fx-ic1.in .fx-dots i:nth-child(3){animation-delay:1.9s}
+@keyframes fx-type{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.fx .fx-ic2.in svg{animation:fx-twinkle 3.2s ease-in-out 1.6s infinite;color:var(--amber)}
+@keyframes fx-twinkle{0%,100%{transform:rotate(0) scale(1)}40%{transform:rotate(180deg) scale(1.18)}60%{transform:rotate(180deg) scale(.92)}}
+.fx-ring{position:absolute;inset:0;border-radius:16px;border:2px solid var(--amber);opacity:0;pointer-events:none}
+.fx .fx-ic3.in .fx-ring{animation:fx-ring 2.6s ease-out 1.6s infinite}
+@keyframes fx-ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.fx .fc{transition:transform .35s ease,box-shadow .35s ease}
+.fx .fc:hover{transform:translateY(-6px);box-shadow:0 22px 50px -24px rgba(20,38,63,.35)}
+.fx .fc:hover .ic{animation:fx-wiggle .6s ease}
+@keyframes fx-wiggle{25%{rotate:-8deg}60%{rotate:6deg}}
+
+/* Floating background icons */
+.fx-host{position:relative;overflow:clip}
+.fx-host > :not(.fx-float){position:relative;z-index:1}
+.fx-float{position:absolute;inset:0;pointer-events:none;z-index:0}
+.fx-i{position:absolute;width:var(--s);height:var(--s);color:var(--navy);opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity 1s ease,transform 1.2s cubic-bezier(.3,1.5,.5,1)}
+.fx-i:nth-child(2){transition-delay:.15s}.fx-i:nth-child(3){transition-delay:.3s}.fx-i:nth-child(4){transition-delay:.45s}
+.fx-i.amber{color:var(--amber)}
+.fx-float.on-dark .fx-i{color:#5C6F8E}.fx-float.on-dark .fx-i.amber{color:var(--amber)}
+.fx-float.in .fx-i{opacity:.16;transform:none}
+.fx-float.in .fx-i.amber{opacity:.4}
+.fx-float.on-dark.in .fx-i{opacity:.45}
+.fx-i svg{width:100%;height:100%;display:block;animation:var(--a) var(--dur,7s) ease-in-out var(--dl,0s) infinite}
+.fx-bob{--a:fx-bob}.fx-sway{--a:fx-sway}.fx-spin{--a:fx-spin}.fx-pulse{--a:fx-pulse}
+@keyframes fx-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes fx-sway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) translateY(-8px)}}
+@keyframes fx-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes fx-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+
+/* Scroll progress line */
+.fx-progress{position:fixed;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--amber),#F7C77E);transform-origin:0 50%;transform:scaleX(0);z-index:60;pointer-events:none}

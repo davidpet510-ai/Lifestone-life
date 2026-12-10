@@ -20,11 +20,10 @@
   });
   $$('.tbl tbody tr').forEach(function (tr, i) { tr.classList.add('fx-row'); tr.style.setProperty('--d', 200 + i * 110 + 'ms'); });
 
-  // 2. "How it works" icons draw themselves, then each does its own little trick.
+  // 2. "How it works" pieces draw themselves, then each makes its move (pawn steps, knight jumps, rook pulses).
   $$('.fc .ic').forEach(function (ic, i) {
     ic.classList.add('fx-ic', 'fx-ic' + (i + 1));
     $$('path', ic).forEach(function (p) { p.setAttribute('pathLength', '1'); });
-    if (i === 0) ic.insertAdjacentHTML('beforeend', '<span class="fx-dots" aria-hidden="true"><i></i><i></i><i></i></span>');
     if (i === 2) ic.insertAdjacentHTML('beforeend', '<span class="fx-ring" aria-hidden="true"></span>');
   });
 
@@ -54,19 +53,18 @@
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
   $$('.fx-up, .fx-row, .fx-ic').forEach(function (el) { io.observe(el); });
 
-  // 4. Floating icons that drift in the background and move with the scroll.
+  // 4. Floating chess pieces that drift in the background and move with the scroll.
+  // Chess pieces, drawn as simple outlines.
   var ICONS = {
-    shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
-    spark: '<path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/>',
-    umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
-    leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
-    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
-    family: '<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 20c0-4 2.2-6 5-6s5 2 5 6M11 20c0-4 2.2-6 5-6s5 2 5 6"/>'
+    pawn: '<path d="M14.6 6.3a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0zM10.2 9.6h3.6M10.6 9.6 9.6 16.5h4.8l-1-6.9M8.2 16.5h7.6l1 3.8H7.2z"/>',
+    knight: '<path d="M7.2 20.3h10.6M8.4 16.8h8.2M9.4 16.8c-.4-2.6.8-4.6 2.8-6.2l-3.4.6-1.6-1.9 3.6-4.6.4-1.9 1.6 1.4c3.6.7 5.4 3.7 5.4 8.3v4.3"/>',
+    rook: '<path d="M7.2 20.3h9.6M8 16.8h8M9 16.8l.7-6.3h4.6l.7 6.3M8 10.5h8V4.7h-2.1v1.9h-1.2V4.7h-1.4v1.9H10V4.7H8z"/>',
+    king: '<path d="M12 2.6v3.6M10.2 4.4h3.6M7.2 20.3h9.6M8 16.8h8M9.3 16.8 8 9.6h8l-1.3 7.2M8.6 9.6c0-1.9 1.5-3.2 3.4-3.2s3.4 1.3 3.4 3.2"/>',
+    queen: '<path d="M7.2 20.3h9.6M8 16.8h8M8.8 16.8 7 7.5l3 3 2-5 2 5 3-3-1.8 9.3"/><circle cx="7" cy="6.6" r="1"/><circle cx="12" cy="4.6" r="1"/><circle cx="17" cy="6.6" r="1"/>'
   };
+
   var NAMES = Object.keys(ICONS);
-  var ANIMS = ['fx-bob', 'fx-sway', 'fx-spin', 'fx-pulse'];
+  var ANIMS = ['fx-bob', 'fx-sway', 'fx-pulse'];
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var floaters = [];

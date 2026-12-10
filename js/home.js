@@ -18,6 +18,23 @@
   function onScroll() { top.classList.toggle('scrolled', window.scrollY > 8); }
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
+  var R = window.RookCoverage;
+  // Homepage: Rook has its own page (start.html) so nothing distracts from it. Buttons here just go there.
+  if (!document.getElementById('chat')) {
+    if (location.hash === '#chat' || location.hash === '#quote') { location.replace('start.html'); return; }
+    document.querySelectorAll('[data-ask-rook]').forEach(function (a) {
+      a.addEventListener('click', function () { RookQuote.track('click', 'Clicked “Ask Rook”'); });
+    });
+    var ctaHome = document.getElementById('cta-opts');
+    if (ctaHome) R.QUESTIONS[0].options.forEach(function (o) {
+      var b = document.createElement('a');
+      b.className = 'opt'; b.textContent = o[1]; b.href = 'start.html?age=' + encodeURIComponent(o[0]);
+      b.setAttribute('data-track', 'Picked age ' + o[1] + ' at the bottom of the homepage');
+      ctaHome.appendChild(b);
+    });
+    return;
+  }
+
   // ---------- quote form ----------
   var quote = document.getElementById('quote');
   var form = document.getElementById('quote-form');
@@ -36,7 +53,7 @@
     var wasHidden = quote.hidden;
     if (wasHidden && why !== false) RookQuote.track('quote', why || 'Opened the quote form');
     quote.hidden = false;
-    document.getElementById('or-line').hidden = true;
+    var orLine = document.getElementById('or-line'); if (orLine) orLine.hidden = true;
     if (scroll !== false) quote.scrollIntoView({ behavior: wasHidden ? 'auto' : behavior, block: 'start' });
     var h = form.querySelector('.qz-step:not([hidden]) [data-lq-focus]');
     if (h) h.focus({ preventScroll: true });
@@ -92,7 +109,6 @@
 
 
   // ---------- Ask Rook chat ----------
-  var R = window.RookCoverage;
   var log = document.getElementById('chat-log'), opts = document.getElementById('chat-opts');
   var reset = document.getElementById('chat-reset'), msg = document.getElementById('ask-msg');
   var answers = {}, run = 0, busy = false;
@@ -155,15 +171,15 @@
     })();
   }
 
-  // Rook's result, shown right in the chat: icon, the estimate in big type, why, and next steps.
+  // Rook's result, shown right in the chat: icon, the suggested coverage in big type, why, and next steps.
   function card(parent, a) {
     var card = el(parent, 'div', null, 'ans result');
     var head = el(card, 'div', null, 'res-head');
     var ic = el(head, 'div', null, 'res-ic');
     ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>';
     var ht = el(head, 'div');
-    el(ht, 'p', 'Your estimate is ready', 'res-lab');
-    el(ht, 'p', 'Based on your answers', 'res-sub');
+    el(ht, 'p', 'Your suggested coverage', 'res-lab');
+    el(ht, 'p', 'How much coverage Rook suggests, based on your answers', 'res-sub');
     var amt = el(card, 'p', null, 'res-amt');
     var num = el(amt, 'b', range(a) || '');
     if (a.product_label) el(amt, 'span', a.product_label, 'res-type');
@@ -173,7 +189,7 @@
     var go = el(acts, 'button', 'Get my real quotes', 'a1'); go.type = 'button';
     var talk = el(acts, 'a', 'Have an agent call me', 'a2'); talk.href = 'agent-callback.html';
     talk.setAttribute('data-track', 'Clicked “Have an agent call me” on Rook’s suggestion');
-    el(card, 'p', 'An educational estimate, not a quote or offer of coverage. Your licensed agent confirms the right amount, and the insurance company sets final rates.', 'fine');
+    el(card, 'p', 'This is a suggested coverage amount, not a price quote or an offer of coverage. Your licensed agent confirms the right amount, and the insurance company sets final rates.', 'fine');
     go.addEventListener('click', function () { useSuggestion(a); });
     return card;
   }
@@ -280,7 +296,12 @@
   });
   reset.addEventListener('click', function () { RookQuote.track('rook', 'Started over with Rook'); start(); });
   start();
+  // Picked an age at the bottom of the homepage: start Rook with that answer already in.
+  var preAge = new URLSearchParams(location.search).get('age');
+  var preOpt = preAge && R.QUESTIONS[0].options.filter(function (o) { return o[0] === preAge; })[0];
+  if (preOpt) choose(R.QUESTIONS[0], preOpt);
   booting = false;
+
 
   // ---------- typed question (optional) ----------
   var toggle = document.getElementById('type-toggle');
@@ -326,47 +347,4 @@
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(text.value); }
   });
 
-  // ---------- "Ask Rook" buttons: jump to the chat and make it glow ----------
-  var chatBox = document.getElementById('chat');
-  // On phones Rook starts folded behind one button; opening it unfolds the chat in place.
-  var heroEl = document.querySelector('.hero-x');
-  function openRook() {
-    if (heroEl.classList.contains('rook-open')) return false;
-    heroEl.classList.add('rook-open');
-    return true;
-  }
-  var mStart = document.getElementById('m-start');
-  if (mStart) mStart.addEventListener('click', function () {
-    RookQuote.track('click', 'Tapped “Get my estimate with Rook”');
-    openRook();
-    chatBox.scrollIntoView({ behavior: behavior, block: 'start' });
-    var first = opts.querySelector('.opt'); if (first) first.focus({ preventScroll: true });
-  });
-
-  function goToRook() {
-    openRook();
-    chatBox.scrollIntoView({ behavior: behavior, block: 'start' });
-    chatBox.classList.remove('glow'); void chatBox.offsetWidth; chatBox.classList.add('glow');
-    var first = opts.querySelector('.opt'); if (first) first.focus({ preventScroll: true });
-  }
-  document.querySelectorAll('[data-ask-rook]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); RookQuote.track('click', 'Clicked “Ask Rook”'); goToRook(); });
-  });
-  if (location.hash === '#chat' || location.hash === '#quote') setTimeout(goToRook, 300);
-  // Floating "Ask Rook" button once the chat has scrolled out of view (desktop only, via CSS).
-  var fab = document.querySelector('.fab');
-  if (fab && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { fab.hidden = !heroEl.classList.contains('rook-open') || es[0].isIntersecting || es[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe(chatBox);
-  }
-
-  // ---------- bottom of the page: the first question as quick taps ----------
-  var ctaOpts = document.getElementById('cta-opts');
-  R.QUESTIONS[0].options.forEach(function (o) {
-    var b = el(ctaOpts, 'button', o[1], 'opt'); b.type = 'button';
-    b.addEventListener('click', function () {
-      start();
-      document.getElementById('chat').scrollIntoView({ behavior: behavior, block: 'start' });
-      choose(R.QUESTIONS[0], o);
-    });
-  });
 })();

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Rook – Your Suggested Life Insurance Coverage | Rook Life</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tap a few easy answers and Rook suggests how much life insurance coverage fits you. Free, about a minute, no sign-up. A licensed Rook Life agent makes it official.">
+<link rel="canonical" href="https://rooklife.com/start.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#14263F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rook Life">
+<meta property="og:title" content="Rook Life – Life insurance, figured out in minutes">
+<meta property="og:description" content="Describe your life in plain English. Get a coverage suggestion in seconds, then a licensed agent makes it official.">
+<meta property="og:image" content="https://rooklife.com/images/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rook Life logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rooklife.com/images/share-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body class="focus">
+<a class="skip" href="#chat">Skip to Rook</a>
+
+<header class="top" id="top">
+  <div class="w">
+    <a href="./" class="brand" aria-label="Rook Life home"><img src="images/brand/rook-life-horizontal-primary.svg" width="148" height="34" alt="Rook Life"></a>
+    <div class="r">
+      <span class="f-safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Free · secure · no sign-up</span>
+      <a class="pill p-line" href="tel:+19542056233">(954) 205-6233</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero hero-x rook-open focus-hero" aria-labelledby="hero-title">
+  <div class="w hx-grid">
+    <div class="hx-copy">
+      <p class="sys"><i class="blink" aria-hidden="true"></i>Rook, your AI coverage guide</p>
+      <h1 id="hero-title" class="sr">Find your suggested life insurance coverage with Rook</h1>
+    </div>
+
+    <div class="console chat" id="chat" aria-label="Ask Rook, your AI coverage guide">
+      <div class="con-bar chat-top">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="av"><img src="images/brand/rook-life-icon-primary.svg" alt=""></div>
+        <div class="who"><b>Ask Rook <span class="ai-badge">AI</span></b><small><i class="live" aria-hidden="true"></i>Online · free · about 1 minute</small></div>
+        <button type="button" class="chat-reset" id="chat-reset" hidden>Start over</button>
+      </div>
+      <div class="con-body">
+        <div class="con-chat">
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="chat-opts" id="chat-opts" role="group" aria-label="Choose an answer"></div>
+        <div class="chat-type">
+          <button type="button" class="chat-type-btn" id="type-toggle" aria-expanded="false" aria-controls="ask">Prefer to type? Describe your situation instead</button>
+          <form class="ask-mini" id="ask" novalidate hidden>
+            <label class="sr" for="ask-text">Describe your situation</label>
+            <textarea id="ask-text" name="text" rows="2" maxlength="600" placeholder="e.g. I’m 38, married with two kids, and we have a $350k mortgage."></textarea>
+            <div class="lq-hp" aria-hidden="true"><label>Leave empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+            <button type="submit" class="go">Ask Rook <i aria-hidden="true"></i></button>
+            <p class="ask-note">Please don’t include health details, Social Security numbers or bank information.</p>
+          </form>
+        </div>
+        </div>
+        <aside class="con-profile" aria-label="Your coverage profile">
+          <p class="mono-lab">Your coverage profile</p>
+          <dl class="pf" id="pf"></dl>
+          <div class="pf-bar" aria-hidden="true"><i id="pf-bar"></i></div>
+          <p class="mono-sm" id="pf-count">0 of 5 answered</p>
+          <div class="pf-est" id="pf-est">
+            <p class="mono-lab">Suggested coverage</p>
+            <b id="pf-amt">$ —</b>
+            <span id="pf-type">Answer to calculate</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <div class="w">
+    <p class="ask-msg" id="ask-msg" role="alert" hidden></p>
+    <div class="quote" id="quote" hidden>
+      <form class="qz" id="quote-form" data-source="homepage-quote" novalidate>
+        <div class="qz-top"><span class="qz-title">Get your free quote</span><span class="qz-count" id="qz-count" aria-live="polite">Step 1 of 5</span></div>
+        <div class="qz-bar" aria-hidden="true"><i id="qz-bar"></i></div>
+        <div class="qz-sum" id="qz-sum" hidden></div>
+
+        <div class="qz-step" data-lq-step data-lq-auto>
+          <p class="qz-q" id="qz-q-goal" tabindex="-1" data-lq-focus>What’s most important to you?</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-goal" data-lq-choice="goal" data-required data-msg="Please choose one to continue." style="--cols:2"><button type="button" class="qz-chip" data-value="income">Protect my family’s income</button><button type="button" class="qz-chip" data-value="mortgage">Cover my mortgage</button><button type="button" class="qz-chip" data-value="legacy">Leave a legacy</button><button type="button" class="qz-chip" data-value="not_sure">I’m not sure yet</button></div>
+          <p class="qz-error" role="alert" data-lq-error></p>
+        </div>
+
+        <div class="qz-step" data-lq-step hidden>
+          <p class="qz-q" tabindex="-1" data-lq-focus>A little about you</p>
+          <div class="qz-fields">
+            <div class="qz-field"><label for="qz-dob">Date of birth</label><input id="qz-dob" name="dob" type="date" required autocomplete="bday" data-msg="Please enter your date of birth."></div>
+            <div class="qz-field"><label for="qz-state">State</label><select id="qz-state" name="state" required autocomplete="address-level1" data-msg="Please choose your state."><option value="">Select your state</option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select></div>
+          </div>
+          <p class="qz-error" role="alert" data-lq-error></p>
+          <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="button" class="go" data-lq-next>Continue <i aria-hidden="true"></i></button></div>
+        </div>
+
+        <div class="qz-step" data-lq-step hidden>
+          <p class="qz-q" tabindex="-1" data-lq-focus>Your coverage</p>
+          <div class="qz-field"><label for="qz-coverage">Coverage amount</label><select id="qz-coverage" name="coverage" required data-msg="Please choose a coverage amount."><option value="">Choose an amount</option><option value="10000">$10,000</option><option value="15000">$15,000</option><option value="20000">$20,000</option><option value="25000">$25,000</option><option value="50000">$50,000</option><option value="75000">$75,000</option><option value="100000">$100,000</option><option value="250000">$250,000</option><option value="500000">$500,000</option><option value="750000">$750,000</option><option value="1000000">$1,000,000</option><option value="1500000">$1,500,000</option><option value="2000000">$2,000,000</option><option value="3000000">$3,000,000</option><option value="5000000">$5,000,000+</option></select></div>
+          <p class="qz-sub" id="qz-q-type">Coverage type</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-type" data-lq-choice="type" data-required data-msg="Please choose a coverage type." style="--cols:3"><button type="button" class="qz-chip" data-value="term">Term</button><button type="button" class="qz-chip" data-value="universal">Universal life</button><button type="button" class="qz-chip" data-value="not_sure">Not sure</button></div>
+          <div class="type-explain" data-type-explain aria-live="polite" hidden></div>
+          <p class="qz-error" role="alert" data-lq-error></p>
+          <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="button" class="go" data-lq-next>Continue <i aria-hidden="true"></i></button></div>
+        </div>
+
+        <div class="qz-step" data-lq-step data-lq-auto hidden>
+          <p class="qz-q" id="qz-q-replacing" tabindex="-1" data-lq-focus>Are you replacing an existing life insurance policy?</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-replacing" data-lq-choice="replacing" data-required data-msg="Please choose one to continue." style="--cols:2"><button type="button" class="qz-chip" data-value="no">No</button><button type="button" class="qz-chip" data-value="yes">Yes</button></div>
+          <p class="qz-error" role="alert" data-lq-error></p>
+          <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="button" class="go" data-lq-next>Continue <i aria-hidden="true"></i></button></div>
+        </div>
+
+        <div class="qz-step" data-lq-step hidden>
+          <p class="qz-q" tabindex="-1" data-lq-focus>Where should we send your quote?</p>
+          <div class="qz-fields">
+            <div class="qz-field"><label for="qz-first">First name</label><input id="qz-first" name="first_name" type="text" required autocomplete="given-name" data-msg="Please enter your first name."></div>
+            <div class="qz-field"><label for="qz-last">Last name</label><input id="qz-last" name="last_name" type="text" required autocomplete="family-name" data-msg="Please enter your last name."></div>
+            <div class="qz-field"><label for="qz-email">Email</label><input id="qz-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" data-msg="Please enter your email."></div>
+            <div class="qz-field"><label for="qz-phone">Phone</label><input id="qz-phone" name="phone" type="tel" required autocomplete="tel" placeholder="(555) 555-5555" data-msg="Please enter your phone number."></div>
+          </div>
+          <div class="qz-consent"><input id="qz-consent" name="consent" type="checkbox" required data-msg="Please check the box so we can contact you."><label for="qz-consent">By checking this box, I agree to be contacted by Rook Life and its licensed agents at the number provided, including by calls and texts that may use automated technology. Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out. <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></label></div>
+          <div class="lq-hp" aria-hidden="true"><label>Website <input type="text" name="website" data-hp tabindex="-1" autocomplete="off"></label></div>
+          <p class="qz-error" role="alert" data-lq-error></p>
+          <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="submit" class="go">Get my free quote <i aria-hidden="true"></i></button></div>
+        </div>
+
+        <input type="hidden" name="interest" value="">
+        <div class="qz-foot"><a href="agent-callback.html" data-lq-talk data-track="Clicked “Skip the questions, just call me”">Skip the questions, just call me</a><span>Free · Secure · No obligation</span></div>
+      </form>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer class="f-foot">
+  <div class="w">
+    <p>Rook suggests a coverage amount to start from. It isn’t a price quote or an offer of coverage. A licensed agent confirms the right amount, and the insurance company sets final rates.</p>
+    <p><a href="./">Rook Life home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · Rook Life is a trade name of [AGENCY LEGAL NAME], License #[AGENCY LICENSE #].</p>
+  </div>
+</footer>
+
+<div class="sticky"><a class="s1" href="tel:+19542056233">Prefer to talk? Call (954) 205-6233</a></div>
+
+<script src="config/age.js"></script>
+<script src="config/coverage.js"></script>
+<script src="js/quote-flow.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

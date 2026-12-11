@@ -334,7 +334,7 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 .hx-bg{display:none}
 .hx-grid{display:grid;grid-template-columns:.85fr 1.2fr;gap:64px;align-items:center}
 .sys{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:var(--body);margin:0}
-.sys::before{content:"Your move";font-size:12px;font-weight:600;color:#B26F0E;background:#FFF4E3;border-radius:999px;padding:3px 10px}
+.sys::before{content:"New";font-size:12px;font-weight:600;color:#B26F0E;background:#FFF4E3;border-radius:999px;padding:3px 10px}
 .sys .blink{display:none}
 .hero-x h1{color:var(--ink);font-size:60px;line-height:1.04;letter-spacing:-.04em;font-weight:700;margin:22px 0 20px}
 .hero-x h1 em{font-style:normal;color:#8A94A3}
@@ -585,17 +585,12 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 /* ---------- Chess touches ---------- */
 .fc .ic svg{width:32px;height:32px}
 .fc h3 small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-ink);margin-bottom:6px;font-weight:700}
-.kicker i{font-style:normal;color:#B9C0CB;font-weight:600;margin-right:8px}
-/* hero framed like the edge of a board, with a faint rook behind the headline */
+/* a faint rook behind the headline */
 .hero-x{overflow:hidden}
 .board-edge{position:absolute;inset:0;pointer-events:none}
 .hero-x > .w{position:relative}
 .board-edge .wm{position:absolute;left:50%;top:50%;width:620px;height:620px;transform:translate(-50%,-46%);color:var(--navy);opacity:.05}
 .board-edge .wm svg,.cta .wm svg{width:100%;height:100%;display:block}
-.coords{position:absolute;display:flex;font-size:11px;font-weight:600;letter-spacing:.02em;color:#C3C9D3}
-.coords.files{left:0;right:0;bottom:14px;justify-content:space-around;padding:0 10%}
-.coords.ranks{top:0;bottom:0;left:22px;flex-direction:column-reverse;justify-content:space-around;padding:6% 0}
-.coords.ranks.r{left:auto;right:22px}
 .hero-x:not(.rook-open) .board-edge{display:block}
 .focus .board-edge{display:none}
 /* comparison table: rook marks in the Rook Life column */
@@ -611,8 +606,6 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 .cta{position:relative;overflow:hidden}
 .cta .wm{position:absolute;right:-40px;bottom:-60px;width:360px;height:360px;color:#fff;opacity:.05;pointer-events:none}
 @media (max-width:640px){
-  .coords.ranks{display:none}
-  .coords.files{bottom:8px;padding:0 6%}
   .board-edge .wm{width:380px;height:380px}
   .nums .pc{right:22px;top:24px;width:28px;height:28px}
   .nums::after{opacity:.6}

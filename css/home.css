@@ -611,3 +611,28 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .nums::after{opacity:.6}
   .cta .wm{width:220px;height:220px;right:-30px;bottom:-40px}
 }
+
+/* ---------- Second hero: full-width photo with a navy fade ---------- */
+.hero2{position:relative;margin:24px 28px 0;border-radius:32px;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;background:#14263F url(../images/rook/home-couple.jpg) center 62%/cover}
+.hero2::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,26,43,.92) 0%,rgba(15,26,43,.7) 38%,rgba(15,26,43,.1) 75%)}
+.hero2-in{position:relative;padding:72px 64px;max-width:760px}
+.hero2-k{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
+.hero2 h2{font-size:56px;line-height:1.03;letter-spacing:-.04em;font-weight:800;color:#fff;margin-bottom:18px}
+.hero2 h2 em{font-style:normal;color:#AEBBCD}
+.hero2 p{font-size:18px;line-height:1.6;color:#D5DDE8;max-width:560px}
+.hero2-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero2-go{background:#fff;color:var(--ink);border-radius:14px;padding:16px 20px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:12px;transition:transform .2s}
+.hero2-go:hover{transform:translateY(-2px)}
+.hero2-go i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-weight:800}
+.hero2-call{border:1px solid #3A4B66;border-radius:14px;padding:16px 20px;font-weight:600;color:#fff}
+.hero2-call:hover{border-color:#5C6F8E}
+@media (max-width:640px){
+  .hero2{margin:16px 10px 0;min-height:520px;border-radius:24px;background-image:url(../images/rook/home-couple-sm.jpg);background-position:62% 60%}
+  .hero2::before{background:linear-gradient(180deg,rgba(15,26,43,.35) 0%,rgba(15,26,43,.8) 38%,rgba(15,26,43,.95) 100%)}
+  .hero2-in{padding:40px 22px}
+  .hero2 h2{font-size:38px}
+  .hero2 p{font-size:16px}
+  .hero2-btns{flex-direction:column}
+  .hero2-go,.hero2-call{justify-content:space-between;text-align:center}
+  .hero2-call{justify-content:center}
+}

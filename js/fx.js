@@ -11,7 +11,7 @@
 
   // 1. Things that rise into place as they scroll into view, staggered within a group.
   var groups = [
-    ['.sec .hd'], ['.demo2 .ph2', '.demo2 .yrs'], ['.tbl'], ['.fc'], ['.big .bc'], ['.nums > div'],
+    ['.sec .hd'], ['.demo2 .ph2', '.demo2 .yrs'], ['.hero2-in > *'], ['.tbl'], ['.fc'], ['.big .bc'], ['.nums > div'],
     ['.fq-intro'], ['.fq details'], ['.cta h2', '.cta > p', '.cta-start'], ['.ft-top > *']
   ];
   groups.forEach(function (g) {

@@ -20,6 +20,10 @@
     { key: 'debt', short: 'Mortgage left', optional: true, ask: 'Roughly how much is left on it? Skip if you’re not sure.',
       when: function (a) { return a.home === 'mortgage'; },
       options: [['u100', 'Under $100k'], ['100_300', '$100k–300k'], ['300_500', '$300k–500k'], ['500p', '$500k+'], ['skip', 'Skip']] },
+    { key: 'tobacco', short: 'Tobacco or nicotine', ask: 'Do you use tobacco or nicotine, including vaping?',
+      options: [['no', 'No'], ['yes', 'Yes']] },
+    { key: 'health', short: 'Overall health', ask: 'How would you describe your health overall?',
+      options: [['excellent', 'Excellent'], ['good', 'Good'], ['fair', 'Fair'], ['conditions', 'I have some health conditions']] },
     { key: 'income', short: 'Yearly income', optional: true, ask: 'Last one, and it’s optional: about how much do you earn a year? It sharpens your estimate.',
       when: function (a) { return a.family && a.family !== 'none'; },
       options: [['u40', 'Under $40k'], ['40_75', '$40k–75k'], ['75_125', '$75k–125k'], ['125_200', '$125k–200k'], ['200p', '$200k+'], ['skip', 'Skip']] }
@@ -84,7 +88,8 @@
       return {
         goal: 'legacy', product: 'not_sure', product_label: 'Final expense coverage', term_years: 0,
         coverage_low: 10000, coverage_high: 25000,
-        reasons: ['Covers funeral and final costs', 'Lasts for the rest of your life', 'Keeps the bill off your family']
+        reasons: ['Covers funeral and final costs', 'Lasts for the rest of your life',
+          a.health === 'fair' || a.health === 'conditions' ? 'Options exist even with health conditions' : 'Keeps the bill off your family']
       };
     }
 
@@ -117,6 +122,12 @@
       if (age <= 2 && reasons.length < 3) reasons.push('Locks in a lower rate while you’re younger');
     }
     if (reasons.length < 3 && product === 'term') reasons.push('Usually the most coverage for the price');
+
+    // Health doesn't change the amount, but it changes which carriers and policies fit.
+    if ((a.health === 'fair' || a.health === 'conditions') && reasons.length) {
+      if (reasons.length >= 3) reasons[2] = 'Your agent will match carriers to your health';
+      else reasons.push('Your agent will match carriers to your health');
+    }
 
     low = Math.min(Math.max(low, 25000), 5000000); high = Math.min(Math.max(high, low), 5000000);
     return {

@@ -1344,7 +1344,8 @@
       ]) + (ageUp && openStage && ageUpDays <= 45 ? '<p class="hint">Many carriers price by the nearest birthday, so rates usually go up on that date. Try to get the application in before then.</p>' : '') + '</section>' +
       '<section class="panel"><h2>What they’re looking for</h2>' + rows([
         ['Coverage', money(l.coverage) || l.coverage_label], ['Type', l.coverage_type], ['Interested in', l.interest],
-        ['Goal', l.goal], ['Replacing a policy', l.replacing]
+        ['Goal', l.goal], ['Replacing a policy', l.replacing],
+        ['Wants coverage', (d.plans || {}).timeline], ['Monthly budget', (d.plans || {}).budget]
       ]) + '</section>' +
       (d.review ? '<section class="panel"><h2>Policy review answers</h2>' + rows(Object.keys(d.review).map(function (k) { return [k.replace(/_/g, ' '), d.review[k]]; })) + '</section>' : '') +
       '<section class="panel"><h2>Consent</h2>' + rows([

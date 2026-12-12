@@ -87,17 +87,11 @@
     <p class="ask-msg" id="ask-msg" role="alert" hidden></p>
     <div class="quote" id="quote" hidden>
       <form class="qz" id="quote-form" data-source="homepage-quote" novalidate>
-        <div class="qz-top"><span class="qz-title">Get your free quote</span><span class="qz-count" id="qz-count" aria-live="polite">Step 1 of 5</span></div>
+        <div class="qz-top"><span class="qz-title">Get your free quote</span><span class="qz-count" id="qz-count" aria-live="polite">Step 1 of 4</span></div>
         <div class="qz-bar" aria-hidden="true"><i id="qz-bar"></i></div>
         <div class="qz-sum" id="qz-sum" hidden></div>
 
-        <div class="qz-step" data-lq-step data-lq-auto>
-          <p class="qz-q" id="qz-q-goal" tabindex="-1" data-lq-focus>What’s most important to you?</p>
-          <div class="qz-opts" role="group" aria-labelledby="qz-q-goal" data-lq-choice="goal" data-required data-msg="Please choose one to continue." style="--cols:2"><button type="button" class="qz-chip" data-value="income">Protect my family’s income</button><button type="button" class="qz-chip" data-value="mortgage">Cover my mortgage</button><button type="button" class="qz-chip" data-value="legacy">Leave a legacy</button><button type="button" class="qz-chip" data-value="not_sure">I’m not sure yet</button></div>
-          <p class="qz-error" role="alert" data-lq-error></p>
-        </div>
-
-        <div class="qz-step" data-lq-step hidden>
+        <div class="qz-step" data-lq-step>
           <p class="qz-q" tabindex="-1" data-lq-focus>A little about you</p>
           <div class="qz-fields">
             <div class="qz-field"><label for="qz-dob">Date of birth</label><input id="qz-dob" name="dob" type="date" required autocomplete="bday" data-msg="Please enter your date of birth."></div>
@@ -117,9 +111,14 @@
           <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="button" class="go" data-lq-next>Continue <i aria-hidden="true"></i></button></div>
         </div>
 
-        <div class="qz-step" data-lq-step data-lq-auto hidden>
-          <p class="qz-q" id="qz-q-replacing" tabindex="-1" data-lq-focus>Are you replacing an existing life insurance policy?</p>
-          <div class="qz-opts" role="group" aria-labelledby="qz-q-replacing" data-lq-choice="replacing" data-required data-msg="Please choose one to continue." style="--cols:2"><button type="button" class="qz-chip" data-value="no">No</button><button type="button" class="qz-chip" data-value="yes">Yes</button></div>
+        <div class="qz-step" data-lq-step hidden>
+          <p class="qz-q" tabindex="-1" data-lq-focus>Your plans</p>
+          <p class="qz-sub" id="qz-q-timeline">When do you want coverage in place?</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-timeline" data-lq-choice="timeline" data-required data-msg="Please choose when you’d like coverage." style="--cols:3"><button type="button" class="qz-chip" data-value="asap">As soon as possible</button><button type="button" class="qz-chip" data-value="month">Within a month</button><button type="button" class="qz-chip" data-value="researching">Just researching</button></div>
+          <p class="qz-sub" id="qz-q-budget">What monthly budget feels comfortable?</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-budget" data-lq-choice="budget" data-required data-msg="Please choose a budget, or Not sure." style="--cols:5"><button type="button" class="qz-chip" data-value="u50">Under $50</button><button type="button" class="qz-chip" data-value="50_100">$50–100</button><button type="button" class="qz-chip" data-value="100_200">$100–200</button><button type="button" class="qz-chip" data-value="200p">$200+</button><button type="button" class="qz-chip" data-value="not_sure">Not sure</button></div>
+          <p class="qz-sub" id="qz-q-replacing">Are you replacing an existing life insurance policy?</p>
+          <div class="qz-opts" role="group" aria-labelledby="qz-q-replacing" data-lq-choice="replacing" data-required data-msg="Please tell us if you’re replacing a policy." style="--cols:2"><button type="button" class="qz-chip" data-value="no">No</button><button type="button" class="qz-chip" data-value="yes">Yes</button></div>
           <p class="qz-error" role="alert" data-lq-error></p>
           <div class="qz-nav"><button type="button" class="qz-back" data-lq-back>← Back</button><button type="button" class="go" data-lq-next>Continue <i aria-hidden="true"></i></button></div>
         </div>
@@ -139,6 +138,7 @@
         </div>
 
         <input type="hidden" name="interest" value="">
+        <input type="hidden" name="goal" value="">
         <div class="qz-foot"><a href="agent-callback.html" data-lq-talk data-track="Clicked “Skip the questions, just call me”">Skip the questions, just call me</a><span>Free · Secure · No obligation</span></div>
       </form>
     </div>

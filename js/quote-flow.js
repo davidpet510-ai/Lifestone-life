@@ -223,7 +223,8 @@
         firstName: a.first_name, lastName: a.last_name, email: a.email, phone: a.phone,
         state: a.state, dob: a.dob, coverage: Number(a.coverage) || null, coverageLabel: a.coverage_label,
         type: a.type, typeLabel: a.type_label, goal: a.goal, goalLabel: a.goal_label,
-        replacing: a.replacing, interest: a.interest || ''
+        replacing: a.replacing, interest: a.interest || '',
+        timeline: a.timeline || '', budget: a.budget || ''
       };
       var consent = consentRecord();
       var btn = form.querySelector('[type="submit"]'), label = btn ? btn.innerHTML : '';

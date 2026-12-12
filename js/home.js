@@ -199,7 +199,9 @@
   // Pre-fills the quote form with the suggestion and opens it at the first question still unanswered.
   function useSuggestion(a) {
     form.setAttribute('data-source', 'homepage-ask');
-    if (a.goal) quiz.set('goal', a.goal);
+    var GOALS = { income: 'Protect my family’s income', mortgage: 'Cover my mortgage', legacy: 'Leave a legacy', not_sure: 'Not sure yet' };
+    var g = form.querySelector('[name="goal"]');
+    if (g && a.goal) { g.value = a.goal; g.setAttribute('data-label', GOALS[a.goal] || ''); }
     if (a.product) quiz.set('type', a.product);
     var target = a.coverage_low && a.coverage_high ? (a.coverage_low + a.coverage_high) / 2 : a.coverage_high;
     if (target) {

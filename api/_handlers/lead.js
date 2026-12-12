@@ -86,6 +86,15 @@ async function create(body) {
     for (const [k, v] of Object.entries(body.review).slice(0, 12)) details.review[C.clean(k, 30)] = C.clean(String(v), 120);
   }
 
+  // Their plans from the quote form: how soon they want coverage and a comfortable monthly budget.
+  const TIMELINE = { asap: 'As soon as possible', month: 'Within a month', researching: 'Just researching' };
+  const BUDGET = { u50: 'Under $50/mo', '50_100': '$50–100/mo', '100_200': '$100–200/mo', '200p': '$200+/mo', not_sure: 'Not sure' };
+  const plans = {};
+  if (TIMELINE[l.timeline]) plans.timeline = TIMELINE[l.timeline];
+  if (BUDGET[l.budget]) plans.budget = BUDGET[l.budget];
+  if (Object.keys(plans).length) details.plans = plans;
+  const temperature = { asap: 'hot', month: 'warm', researching: 'cold' }[l.timeline] || '';
+
   const lead = await db.insertLead(Object.assign({
     first_name: firstName,
     last_name: lastName,
@@ -104,6 +113,7 @@ async function create(body) {
     status: 'new',
     source,
     best_time: C.clean(body.bestTime, 60),
+    temperature,
     utm,
     details
   }, consent));

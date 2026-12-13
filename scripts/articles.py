@@ -1,17 +1,17 @@
-#!/usr/bin/env python3
-"""
-Builds the Articles section: articles/index.html and one page per article.
+"""Articles: the list of articles and how each page is rendered. Run scripts/build-site.py to rebuild."""
+import html
+from sitekit import SITE, UPDATED, UPDATED_LABEL, head, FOOT, publisher, write
+import tools
 
-Edit the ARTICLES list below, then run:  python3 scripts/build-learn.py
-It rewrites articles/*.html and the <url> list in sitemap.xml. Commit the result.
-Every article is educational; a licensed agent should read it before it goes live.
-"""
-import html, json, os, re
+# The free tool that goes best with each article (shown as a card before the questions).
+TOOL_FOR = {
+    'how-much-life-insurance-do-i-need': 'life-insurance-calculator',
+    'term-vs-permanent-life-insurance': 'term-length-calculator',
+    'how-much-does-life-insurance-cost': 'insurance-age-calculator',
+    'life-insurance-for-seniors-over-60': 'funeral-cost-estimator',
+    'should-life-insurance-cover-my-mortgage': 'mortgage-payoff-calculator',
+}
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://rooklife.com'
-UPDATED = '2026-12-13'
-UPDATED_LABEL = 'December 2026'
 REVIEWER = 'Reviewed by the licensed agents at Rook Life'
 
 
@@ -324,98 +324,14 @@ ARTICLES = [
 
 ORDER = [a['slug'] for a in ARTICLES]
 BY = {a['slug']: a for a in ARTICLES}
-STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>'
 
 
-def head(title, desc, canonical, image, og_type, extra_ld):
-    ld = ''.join(f'\n<script type="application/ld+json">\n{json.dumps(x, ensure_ascii=False)}\n</script>' for x in extra_ld)
-    e = html.escape
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>{e(title)}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{canonical}">
-<link rel="icon" href="../favicon.ico" sizes="any">
-<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#14263F">
-<meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="Rook Life">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{image}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{image}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="../css/home.css">
-<link rel="stylesheet" href="../css/inner.css">
-<link rel="stylesheet" href="../css/articles.css">{ld}
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="top" id="top">
-  <div class="w">
-    <a href="../index.html" class="brand" aria-label="Rook Life home"><img src="../images/brand/rook-life-horizontal-primary.svg" width="148" height="34" alt="Rook Life"></a>
-    <nav aria-label="Main">
-      <a href="../index.html#how">How it works</a>
-      <a href="../index.html#why">Why Rook</a>
-      <a href="../index.html#coverage">Coverage</a>
-      <a href="./" aria-current="page">Articles</a>
-      <a href="../index.html#faq">FAQ</a>
-      <a href="../policy-review.html">Policy review</a>
-    </nav>
-    <div class="r">
-      <a class="pill p-line" href="tel:+19542056233">(954) 205-6233</a>
-      <a class="pill p-rook" href="../start.html" data-ask-rook>{STAR}Ask Rook</a>
-    </div>
-  </div>
-</header>
-
-<main id="main">
-'''
-
-
-FOOT = f'''</main>
-
-<footer>
-  <div class="w">
-    <div class="ft-top">
-      <div><img src="../images/brand/rook-life-horizontal-primary.svg" width="140" height="32" alt="Rook Life"><p>Life insurance, figured out in minutes. 50+ years in business.</p></div>
-      <nav class="ft-col" aria-label="Footer"><p class="ft-h">Explore</p><a href="../index.html#how">How it works</a><a href="../index.html#why">Why Rook</a><a href="../index.html#coverage">Coverage options</a><a href="./">Articles</a><a href="../index.html#faq">FAQ</a><a href="../policy-review.html">Free policy review</a></nav>
-      <div class="ft-col"><p class="ft-h">Contact</p><a href="tel:+19542056233">(954) 205-6233</a><a href="mailto:policies@rooklife.com" style="overflow-wrap:anywhere">policies@rooklife.com</a><span>Mon–Fri 9–5 EST</span><span>2211 E Sample Rd, Suite 205<br>Lighthouse Point, FL 33064</span></div>
-    </div>
-    <div class="ft-legal">
-      <p>Rook Life is a trade name of [AGENCY LEGAL NAME], a licensed insurance agency headquartered in Florida, License #[AGENCY LICENSE #]. Insurance products are offered through licensed agents. <a href="https://licenseesearch.fldfs.com/" target="_blank" rel="noopener">Verify a Florida insurance license</a>.</p>
-      <p>We are an insurance agency, not an insurance company. All coverage is subject to underwriting and approval by the issuing insurance carrier. Agents may receive compensation from insurance carriers for policies sold. Articles are for general education only and are not financial, legal or tax advice.</p>
-      <div class="ft-bottom"><span>© 2026 [AGENCY LEGAL NAME]. All rights reserved.</span><span><a href="../privacy.html">Privacy Policy</a> · <a href="../terms.html">Terms &amp; Conditions</a></span></div>
-    </div>
-  </div>
-</footer>
-
-<div class="sticky"><a class="s1" href="tel:+19542056233">Call now</a><a class="s2 s-rook" href="../start.html" data-ask-rook>{STAR}Ask Rook</a></div>
-
-<script src="../js/site.js"></script>
-<script src="../js/quote-flow.js"></script>
-</body>
-</html>
-'''
 
 
 def card(a, feature=False):
     e = html.escape
     return f'''<a class="lcard{' feature' if feature else ''}" href="{a['slug']}.html"><img src="../images/articles/{a['image']}" alt="{e(a['alt'])}" loading="lazy" width="1600" height="900"><div class="in"><span class="cat">{e(a['cat'])}</span><h2>{e(a['title'])}</h2><p>{e(a['dek'])}</p><span class="more">Read article · {a['minutes']} min →</span></div></a>'''
 
-
-def publisher():
-    return {'@type': 'Organization', 'name': 'Rook Life', 'url': SITE + '/', 'logo': {'@type': 'ImageObject', 'url': SITE + '/icon-512.png'}}
 
 
 def article_page(a):
@@ -435,7 +351,7 @@ def article_page(a):
     others = [BY[s] for s in ORDER if s != a['slug']][:3]
     take = ''.join(f'<li>{e(t)}</li>' for t in a['takeaways'])
     faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q, ans in a['faq'])
-    return head(a['seo_title'] + ' | Rook Life', a['desc'], url, img, 'article', ld) + f'''<article>
+    return head(a['seo_title'] + ' | Rook Life', a['desc'], url, img, 'article', ld, 'Articles', ('articles.css', 'tools.css')) + f'''<article>
 <header class="art-head">
   <p class="crumbs"><a href="../index.html">Home</a> › <a href="./">Articles</a></p>
   <span class="kicker">{e(a['cat'])}</span>
@@ -448,6 +364,7 @@ def article_page(a):
 <div class="takeaways"><p class="t">Key takeaways</p><ul>{take}</ul></div>
 {a['body'].strip()}
 </div>
+<section class="art-tool" aria-label="Free tool"><p class="t">Try the free tool</p>{tools.tool_card(tools.BY[TOOL_FOR[a['slug']]], True, '../tools/')}</section>
 <section class="art-faq" aria-labelledby="faq-title"><h2 id="faq-title">Common questions</h2>{faq}</section>
 <p class="art-note">This article is for general education and isn’t financial, legal or tax advice. Coverage, prices and availability depend on the insurance company and your situation. A licensed agent can help you with your specific needs.</p>
 </article>
@@ -462,7 +379,7 @@ def hub_page():
     first, rest = ARTICLES[0], ARTICLES[1:]
     return head('Life Insurance Articles in Plain English | Rook Life',
                 'Simple, honest guides to life insurance: how much you need, term vs. permanent, what it costs, coverage for seniors and protecting your mortgage.',
-                url, f'{SITE}/images/articles/{first["image"]}', 'website', ld) + f'''<section class="lh">
+                url, f'{SITE}/images/articles/{first["image"]}', 'website', ld, 'Articles', ('articles.css',)) + f'''<section class="lh">
   <div class="w">
     <span class="kicker">Articles</span>
     <h1>Life insurance,<br><em>in plain English.</em></h1>
@@ -473,21 +390,14 @@ def hub_page():
 ''' + FOOT
 
 
-def write(path, text):
-    with open(os.path.join(ROOT, path), 'w', encoding='utf-8') as f:
-        f.write(text)
 
 
-def main():
+
+def build():
+    import os
+    from sitekit import ROOT
     os.makedirs(os.path.join(ROOT, 'articles'), exist_ok=True)
     write('articles/index.html', hub_page())
     for a in ARTICLES:
         write(f'articles/{a["slug"]}.html', article_page(a))
-    pages = ['/', '/start.html', '/policy-review.html', '/articles/'] + [f'/articles/{s}.html' for s in ORDER]
-    urls = '\n'.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>' for p in pages)
-    write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
-    print('built', len(ARTICLES), 'articles')
-
-
-if __name__ == '__main__':
-    main()
+    return ['/articles/'] + [f'/articles/{s}.html' for s in ORDER]

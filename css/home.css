@@ -640,3 +640,18 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 /* Header: keep nav links on one line; tighten spacing on smaller laptops */
 .top nav a{white-space:nowrap}
 @media (max-width:1240px){.top nav{gap:20px;font-size:14.5px}.top .r{gap:8px}}
+
+/* ---------- Free tools on the homepage (cards share markup with tools/) ---------- */
+.tools-home .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.tcard{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;transition:transform .25s,box-shadow .25s}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(15,26,43,.35)}
+.tcard .ti{width:54px;height:54px;border-radius:16px;background:var(--amber);color:var(--ink);display:grid;place-items:center;margin-bottom:6px}
+.tcard .ti svg{width:26px;height:26px}
+.tcard h3{font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.25}
+.tcard p{font-size:15.5px;line-height:1.55;color:var(--body);flex:1}
+.tcard .go2{font-size:14.5px;font-weight:700;color:var(--ink)}
+.tools-all{margin-top:24px;text-align:center;font-weight:700}
+.tools-all a{border-bottom:2px solid var(--amber);color:var(--ink)}
+.pr-checkup{margin-top:16px;font-size:15px;color:var(--body)}
+.pr-checkup a{color:var(--ink);font-weight:700;border-bottom:2px solid var(--amber)}
+@media (max-width:900px){.tools-home .tgrid{grid-template-columns:1fr}}

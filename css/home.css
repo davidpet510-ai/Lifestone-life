@@ -636,3 +636,7 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
   .hero2-go,.hero2-call{justify-content:space-between;text-align:center}
   .hero2-call{justify-content:center}
 }
+
+/* Header: keep nav links on one line; tighten spacing on smaller laptops */
+.top nav a{white-space:nowrap}
+@media (max-width:1240px){.top nav{gap:20px;font-size:14.5px}.top .r{gap:8px}}

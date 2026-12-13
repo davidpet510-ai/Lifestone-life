@@ -464,7 +464,7 @@ document.getElementById('o-clear').addEventListener('click', function () { if (c
                 'Have you quit tobacco or gotten healthier since you applied?',
             ])) + '</div>',
         'result': '''<p class="r-lab">Your result</p><p class="r-big" id="r-big" style="font-size:40px">…</p><p id="r-tag"></p><p class="r-sub" id="r-sub" style="margin-top:12px"></p><div class="r-break" id="r-break"></div>
-<a class="r-cta" id="r-cta" href="../policy-review.html" data-track="Clicked “Get a free policy review” from the policy checkup">Get a free policy review <i aria-hidden="true">→</i></a>
+<a class="r-cta" id="r-cta" href="../agent-callback.html" data-track="Clicked “Have an agent review my policy” from the policy checkup">Have an agent review my policy <i aria-hidden="true">→</i></a>
 <p class="r-fine">Never cancel a policy until a new one is approved and in force.</p>''',
         'js': r'''
 var f = document.getElementById('tool');
@@ -478,7 +478,7 @@ RT.bind(f, function () {
   RT.set('r-tag', '<span class="r-tag ' + level[1] + '">' + why.length + ' of 8 flagged</span>');
   RT.text('r-sub', score >= 1.5 ? 'A free review can make sure your coverage still matches your life, and you may even find a better price.' : 'Your coverage may still fit. Check again after any big life change.');
   RT.set('r-break', why.map(function (w) { return '<div><span>' + w + '</span><b>!</b></div>'; }).join(''));
-  RT.note('r-cta', 'Clicked “Get a free policy review” from the policy checkup (' + level[0] + ')');
+  RT.note('r-cta', 'Clicked “Have an agent review my policy” from the policy checkup (' + level[0] + ')');
 }, 'policy checkup');''',
         'explain': '''<h2>When to review your life insurance</h2>
 <p>A good rule is every few years, and after any big life change: marriage, divorce, a new baby, a new home, a big raise or a job change. Each one can change how much coverage your family needs and who should receive it.</p>

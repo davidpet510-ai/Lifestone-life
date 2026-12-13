@@ -6,7 +6,9 @@
   "redirects": [
     { "source": "/apply.html", "destination": "/agent-callback.html", "statusCode": 301 },
     { "source": "/apply", "destination": "/agent-callback.html", "statusCode": 301 },
-    { "source": "/admin", "destination": "/admin/", "statusCode": 301 }
+    { "source": "/admin", "destination": "/admin/", "statusCode": 301 },
+    { "source": "/policy-review.html", "destination": "/tools/policy-review-checkup.html", "statusCode": 301 },
+    { "source": "/policy-review", "destination": "/tools/policy-review-checkup.html", "statusCode": 301 }
   ],
   "rewrites": [
     { "source": "/.netlify/functions/:fn", "destination": "/api/:fn" }

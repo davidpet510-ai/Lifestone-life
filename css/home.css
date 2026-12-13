@@ -652,8 +652,6 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 .tcard .go2{font-size:14.5px;font-weight:700;color:var(--ink)}
 .tools-all{margin-top:24px;text-align:center;font-weight:700}
 .tools-all a{border-bottom:2px solid var(--amber);color:var(--ink)}
-.pr-checkup{margin-top:16px;font-size:15px;color:var(--body)}
-.pr-checkup a{color:var(--ink);font-weight:700;border-bottom:2px solid var(--amber)}
 @media (max-width:900px){.tools-home .tgrid{grid-template-columns:1fr}}
 
 /* ---------- Coverage options: simple product cards ---------- */

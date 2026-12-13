@@ -655,3 +655,35 @@ footer{padding:56px 0 40px;font-size:14px;border-top:1px solid var(--line)}
 .pr-checkup{margin-top:16px;font-size:15px;color:var(--body)}
 .pr-checkup a{color:var(--ink);font-weight:700;border-bottom:2px solid var(--amber)}
 @media (max-width:900px){.tools-home .tgrid{grid-template-columns:1fr}}
+
+/* ---------- Coverage options (product cards) ---------- */
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.prod{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px;transition:transform .25s,box-shadow .25s}
+.prod:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(15,26,43,.35)}
+.prod .pt{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.prod .pi{width:52px;height:52px;border-radius:15px;background:var(--navy);color:#fff;display:grid;place-items:center}
+.prod .pi svg{width:26px;height:26px}
+.prod .pb{font-size:12.5px;font-weight:700;color:#B26F0E;background:#FFF4E3;border-radius:999px;padding:6px 12px}
+.prod h3{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+.prod .pd{font-size:15.5px;line-height:1.55;color:var(--body)}
+.prod .best{font-size:14px;color:var(--body);margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:12px}
+.prod .best b{color:var(--ink)}
+.prod ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:9px;flex:1;align-content:start}
+.prod li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.prod li svg{flex:none;width:18px;height:18px;padding:3px;border-radius:50%;background:#E8F4EC;color:var(--green);margin-top:1px}
+.prod .pa{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.prod .pgo{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:11px 15px;font-weight:700;font-size:14.5px}
+.prod .pgo i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+.prod .pl{font-size:14px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--amber)}
+/* term life: wide card with the family photo */
+.prod.wide{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:0 30px;position:relative;overflow:hidden;padding-right:0}
+.prod.wide > *{grid-column:1}
+.prod.wide::after{content:"";grid-column:2;grid-row:1/span 6;margin:-30px 0 -30px 0;background:url(../images/rook/family-porch.jpg) center 40%/cover;border-radius:0 25px 25px 0}
+.prod.wide .pa{margin-right:0}
+@media (max-width:1000px){.prods{grid-template-columns:1fr 1fr}.prod.wide{grid-column:span 2}}
+@media (max-width:640px){
+  .prods{grid-template-columns:1fr;margin-top:32px}
+  .prod{padding:24px}
+  .prod.wide{grid-column:auto;display:flex;padding-right:24px}
+  .prod.wide::after{order:-1;content:"";display:block;height:190px;margin:-24px -24px 20px;border-radius:25px 25px 0 0}
+}

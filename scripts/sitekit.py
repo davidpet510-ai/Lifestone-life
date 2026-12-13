@@ -9,7 +9,7 @@ STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d=
 
 # Main menu for pages one folder deep (articles/, tools/). Keep in sync with the hand-written pages.
 NAV = [('How it works', '../index.html#how'), ('Coverage', '../index.html#coverage'), ('Tools', '../tools/'),
-       ('Articles', '../articles/'), ('FAQ', '../index.html#faq'), ('Policy review', '../policy-review.html')]
+       ('Articles', '../articles/'), ('FAQ', '../index.html#faq')]
 
 
 def nav_links(active):
@@ -17,7 +17,7 @@ def nav_links(active):
 
 
 FOOTNAV = ('<p class="ft-h">Explore</p><a href="../index.html#how">How it works</a><a href="../index.html#why">Why Rook</a><a href="../index.html#coverage">Coverage options</a>'
-           '<a href="../tools/">Free tools</a><a href="../articles/">Articles</a><a href="../index.html#faq">FAQ</a><a href="../policy-review.html">Free policy review</a>')
+           '<a href="../tools/">Free tools</a><a href="../articles/">Articles</a><a href="../index.html#faq">FAQ</a>')
 
 
 def head(title, desc, canonical, image, og_type, extra_ld, active='', css=()):

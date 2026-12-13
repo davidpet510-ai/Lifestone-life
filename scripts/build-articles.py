@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Builds the Learn center: learn/index.html and one page per article.
+Builds the Articles section: articles/index.html and one page per article.
 
 Edit the ARTICLES list below, then run:  python3 scripts/build-learn.py
-It rewrites learn/*.html and the <url> list in sitemap.xml. Commit the result.
+It rewrites articles/*.html and the <url> list in sitemap.xml. Commit the result.
 Every article is educational; a licensed agent should read it before it goes live.
 """
 import html, json, os, re
@@ -356,7 +356,7 @@ def head(title, desc, canonical, image, og_type, extra_ld):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="../css/home.css">
 <link rel="stylesheet" href="../css/inner.css">
-<link rel="stylesheet" href="../css/learn.css">{ld}
+<link rel="stylesheet" href="../css/articles.css">{ld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -368,7 +368,7 @@ def head(title, desc, canonical, image, og_type, extra_ld):
       <a href="../index.html#how">How it works</a>
       <a href="../index.html#why">Why Rook</a>
       <a href="../index.html#coverage">Coverage</a>
-      <a href="./" aria-current="page">Learn</a>
+      <a href="./" aria-current="page">Articles</a>
       <a href="../index.html#faq">FAQ</a>
       <a href="../policy-review.html">Policy review</a>
     </nav>
@@ -389,7 +389,7 @@ FOOT = f'''</main>
   <div class="w">
     <div class="ft-top">
       <div><img src="../images/brand/rook-life-horizontal-primary.svg" width="140" height="32" alt="Rook Life"><p>Life insurance, figured out in minutes. 50+ years in business.</p></div>
-      <nav class="ft-col" aria-label="Footer"><p class="ft-h">Explore</p><a href="../index.html#how">How it works</a><a href="../index.html#why">Why Rook</a><a href="../index.html#coverage">Coverage options</a><a href="./">Learn</a><a href="../index.html#faq">FAQ</a><a href="../policy-review.html">Free policy review</a></nav>
+      <nav class="ft-col" aria-label="Footer"><p class="ft-h">Explore</p><a href="../index.html#how">How it works</a><a href="../index.html#why">Why Rook</a><a href="../index.html#coverage">Coverage options</a><a href="./">Articles</a><a href="../index.html#faq">FAQ</a><a href="../policy-review.html">Free policy review</a></nav>
       <div class="ft-col"><p class="ft-h">Contact</p><a href="tel:+19542056233">(954) 205-6233</a><a href="mailto:policies@rooklife.com" style="overflow-wrap:anywhere">policies@rooklife.com</a><span>Mon–Fri 9–5 EST</span><span>2211 E Sample Rd, Suite 205<br>Lighthouse Point, FL 33064</span></div>
     </div>
     <div class="ft-legal">
@@ -411,7 +411,7 @@ FOOT = f'''</main>
 
 def card(a, feature=False):
     e = html.escape
-    return f'''<a class="lcard{' feature' if feature else ''}" href="{a['slug']}.html"><img src="../images/learn/{a['image']}" alt="{e(a['alt'])}" loading="lazy" width="1600" height="900"><div class="in"><span class="cat">{e(a['cat'])}</span><h2>{e(a['title'])}</h2><p>{e(a['dek'])}</p><span class="more">Read article · {a['minutes']} min →</span></div></a>'''
+    return f'''<a class="lcard{' feature' if feature else ''}" href="{a['slug']}.html"><img src="../images/articles/{a['image']}" alt="{e(a['alt'])}" loading="lazy" width="1600" height="900"><div class="in"><span class="cat">{e(a['cat'])}</span><h2>{e(a['title'])}</h2><p>{e(a['dek'])}</p><span class="more">Read article · {a['minutes']} min →</span></div></a>'''
 
 
 def publisher():
@@ -420,14 +420,14 @@ def publisher():
 
 def article_page(a):
     e = html.escape
-    url = f'{SITE}/learn/{a["slug"]}.html'
-    img = f'{SITE}/images/learn/{a["image"]}'
+    url = f'{SITE}/articles/{a["slug"]}.html'
+    img = f'{SITE}/images/articles/{a["image"]}'
     ld = [
         {'@context': 'https://schema.org', '@type': 'Article', 'headline': a['title'], 'description': a['desc'], 'image': img,
          'datePublished': UPDATED, 'dateModified': UPDATED, 'author': publisher(), 'publisher': publisher(), 'mainEntityOfPage': url},
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
-            {'@type': 'ListItem', 'position': 2, 'name': 'Learn', 'item': SITE + '/learn/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Articles', 'item': SITE + '/articles/'},
             {'@type': 'ListItem', 'position': 3, 'name': a['title'], 'item': url}]},
         {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in a['faq']]},
@@ -437,13 +437,13 @@ def article_page(a):
     faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q, ans in a['faq'])
     return head(a['seo_title'] + ' | Rook Life', a['desc'], url, img, 'article', ld) + f'''<article>
 <header class="art-head">
-  <p class="crumbs"><a href="../index.html">Home</a> › <a href="./">Learn</a></p>
+  <p class="crumbs"><a href="../index.html">Home</a> › <a href="./">Articles</a></p>
   <span class="kicker">{e(a['cat'])}</span>
   <h1>{e(a['title'])}</h1>
   <p class="dek">{e(a['dek'])}</p>
   <div class="byline"><img src="../images/brand/rook-life-icon-primary.svg" alt=""><div><b>{REVIEWER}</b>{a['minutes']} min read · Updated {UPDATED_LABEL}</div></div>
 </header>
-<div class="art-hero"><img src="../images/learn/{a['image']}" alt="{e(a['alt'])}" width="1600" height="900"></div>
+<div class="art-hero"><img src="../images/articles/{a['image']}" alt="{e(a['alt'])}" width="1600" height="900"></div>
 <div class="prose">
 <div class="takeaways"><p class="t">Key takeaways</p><ul>{take}</ul></div>
 {a['body'].strip()}
@@ -456,15 +456,15 @@ def article_page(a):
 
 
 def hub_page():
-    url = SITE + '/learn/'
-    ld = [{'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Learn: life insurance in plain English', 'url': url,
-           'hasPart': [{'@type': 'Article', 'headline': a['title'], 'url': f'{SITE}/learn/{a["slug"]}.html'} for a in ARTICLES]}]
+    url = SITE + '/articles/'
+    ld = [{'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Articles: life insurance in plain English', 'url': url,
+           'hasPart': [{'@type': 'Article', 'headline': a['title'], 'url': f'{SITE}/articles/{a["slug"]}.html'} for a in ARTICLES]}]
     first, rest = ARTICLES[0], ARTICLES[1:]
-    return head('Learn About Life Insurance in Plain English | Rook Life',
+    return head('Life Insurance Articles in Plain English | Rook Life',
                 'Simple, honest guides to life insurance: how much you need, term vs. permanent, what it costs, coverage for seniors and protecting your mortgage.',
-                url, f'{SITE}/images/learn/{first["image"]}', 'website', ld) + f'''<section class="lh">
+                url, f'{SITE}/images/articles/{first["image"]}', 'website', ld) + f'''<section class="lh">
   <div class="w">
-    <span class="kicker">Learn</span>
+    <span class="kicker">Articles</span>
     <h1>Life insurance,<br><em>in plain English.</em></h1>
     <p>Short, honest guides to help you understand your options before you talk to anyone. Reviewed by our licensed agents.</p>
   </div>
@@ -479,11 +479,11 @@ def write(path, text):
 
 
 def main():
-    os.makedirs(os.path.join(ROOT, 'learn'), exist_ok=True)
-    write('learn/index.html', hub_page())
+    os.makedirs(os.path.join(ROOT, 'articles'), exist_ok=True)
+    write('articles/index.html', hub_page())
     for a in ARTICLES:
-        write(f'learn/{a["slug"]}.html', article_page(a))
-    pages = ['/', '/start.html', '/policy-review.html', '/learn/'] + [f'/learn/{s}.html' for s in ORDER]
+        write(f'articles/{a["slug"]}.html', article_page(a))
+    pages = ['/', '/start.html', '/policy-review.html', '/articles/'] + [f'/articles/{s}.html' for s in ORDER]
     urls = '\n'.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>' for p in pages)
     write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
     print('built', len(ARTICLES), 'articles')

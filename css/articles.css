@@ -1,4 +1,4 @@
-/* Learn center: article hub and article pages. Builds on home.css + inner.css. */
+/* Articles: hub and article pages. Builds on home.css + inner.css. */
 .crumbs{font-size:14px;color:var(--muted);margin-bottom:18px}
 .crumbs a{color:var(--body)}
 .crumbs a:hover{color:var(--ink)}

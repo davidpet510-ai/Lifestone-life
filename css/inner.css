@@ -115,3 +115,12 @@
   .stats4 div{padding:22px}
   .legal{padding:0 16px 80px}
 }
+
+/* thank-you page: free tools picked for this person */
+.ty-tools{max-width:1040px;margin:64px auto 0;text-align:center}
+.ty-tools .kicker{display:inline-block}
+.ty-tools h2{font-size:38px;font-weight:800;letter-spacing:-.03em;margin:6px 0 10px}
+.ty-tools > p{font-size:17px;color:var(--body);max-width:560px;margin:0 auto}
+.ty-tools .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px;text-align:left}
+.tcard .why{align-self:flex-start;font-size:12.5px;font-weight:700;color:#2F8F5B;background:#E8F4EC;border-radius:999px;padding:5px 11px;margin-bottom:4px}
+@media (max-width:900px){.ty-tools .tgrid{grid-template-columns:1fr}.ty-tools h2{font-size:30px}}

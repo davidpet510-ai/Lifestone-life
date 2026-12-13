@@ -64,6 +64,12 @@
       <div class="btns"><a href="index.html" class="go">Back to home <i aria-hidden="true"></i></a><a href="tel:+19542056233" class="btn-line">Call (954) 205-6233</a></div>
       <p class="note">Questions? Email <a href="mailto:policies@rooklife.com">policies@rooklife.com</a>.</p>
     </div>
+    <div class="ty-tools" id="ty-tools" hidden>
+      <span class="kicker">While you wait</span>
+      <h2>Free tools picked for you</h2>
+      <p>Based on what you told us. Free, no sign-up, and nothing you type is saved.</p>
+      <div class="tgrid" id="ty-grid"></div>
+    </div>
   </div>
 </section>
 </main>
@@ -88,6 +94,39 @@
 <script src="js/site.js"></script>
 <script src="config/age.js"></script>
 <script src="js/quote-flow.js"></script>
+<script src="js/tool-list.js"></script>
+<script>
+// Suggest the three free tools that best fit this person's age, family and home.
+(function(){
+  var list = window.ROOK_TOOLS || [], fit = (window.RookQuote && RookQuote.getFit && RookQuote.getFit()) || {};
+  if (!list.length) return;
+  var BAND = { 'Under 30': 25, '30–39': 35, '40–49': 45, '50–59': 55, '60–69': 65, '70+': 72 };
+  var age = fit.age || BAND[fit.ageBand] || null, fam = fit.family || '', known = age != null || fam || fit.home;
+  var kids = /kids/i.test(fam), deps = fam && !/no one/i.test(fam), mortgage = fit.home === 'Yes', replacing = fit.replacing === 'yes';
+  var a = age == null ? 40 : age;
+  var score = {
+    'life-insurance-calculator': [deps ? 4 : 2, 'See the math behind your coverage'],
+    'insurance-age-calculator': [a < 70 ? 3 : 0, 'See when your price age goes up'],
+    'funeral-cost-estimator': [a >= 60 ? 7 : a >= 50 ? 3 : 0, 'Plan for final costs'],
+    'term-length-calculator': [(kids || mortgage) && a < 60 ? 5 : 0, kids ? 'Cover the years your kids need you' : 'Match your term to your mortgage'],
+    'mortgage-payoff-calculator': [mortgage ? 6 : 0, 'Because you have a mortgage'],
+    'cost-of-raising-a-child-calculator': [kids && a < 50 ? 6 : 0, 'Because you have kids'],
+    'emergency-fund-calculator': [a < 45 ? 4 : 1, 'A safety net for the short term'],
+    'family-organizer': [a >= 55 ? 6 : kids ? 4 : 2, 'Help your family find what they need'],
+    'policy-review-checkup': [replacing ? 8 : a >= 45 ? 3 : 0, replacing ? 'Because you have a policy now' : 'Make sure older coverage still fits']
+  };
+  var picks = known ? list.filter(function (t) { return score[t.slug] && score[t.slug][0] > 0; })
+      .sort(function (x, y) { return score[y.slug][0] - score[x.slug][0]; }).slice(0, 3)
+    : list.filter(function (t) { return ['life-insurance-calculator', 'insurance-age-calculator', 'family-organizer'].indexOf(t.slug) > -1; });
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.getElementById('ty-grid').innerHTML = picks.map(function (t) {
+    var why = known && score[t.slug] ? '<span class="why">' + esc(score[t.slug][1]) + '</span>' : '';
+    return '<a class="tcard big" href="tools/' + t.slug + '.html" data-track="Opened a suggested tool after their request: ' + esc(t.title) + '">' + why +
+      '<span class="ti">' + t.icon + '</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.card) + '</p><span class="go2">' + esc(t.go) + ' →</span></a>';
+  }).join('');
+  document.getElementById('ty-tools').hidden = false;
+})();
+</script>
 <script>
 (function(){
   var path = new URLSearchParams(location.search).get('path');

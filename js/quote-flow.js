@@ -62,6 +62,17 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || 'HTTP ' + r.status); return j; }); });
   }
+  // A few broad facts from their request (age, family, mortgage, replacing) kept for this visit only, so the
+  // thank-you page can suggest the free tools that fit their life. No contact or health details.
+  function rememberFit(body) {
+    try {
+      var l = body.lead || {}, r = body.rook || {}, a = {};
+      (r.answers || []).forEach(function (x) { if (x && x.q) a[x.q] = x.a; });
+      var age = l.dob && window.RookAge && RookAge.ageFromDob ? RookAge.ageFromDob(l.dob) : null;
+      write('sessionStorage', 'lq_fit', { age: age, ageBand: a['Age'] || '', family: a['Who counts on them'] || '',
+        home: a['Has a mortgage'] || '', replacing: l.replacing || '', source: body.source || '' });
+    } catch (e) {}
+  }
   // Tries twice; if it still fails, keeps the lead in this browser and retries on the next page load.
   function sendLead(body, url) {
     url = url || LEAD_URL;
@@ -74,7 +85,7 @@
     }
     return post(url, body).catch(function () { return post(url, body); }).then(function (res) {
       // Sent: start a fresh activity list, so a later request from this browser only shows what's new.
-      if (body.action === 'create') { drop('localStorage', J_KEY); drop('sessionStorage', 'lq_rook'); }
+      if (body.action === 'create') { rememberFit(body); drop('localStorage', J_KEY); drop('sessionStorage', 'lq_rook'); }
       return res;
     }).catch(function () {
       var q = read('localStorage', 'lq_queue') || [];
@@ -279,7 +290,7 @@
     getLead: function () { return read('sessionStorage', 'lq_lead'); },
     setLead: function (v) { write('sessionStorage', 'lq_lead', v); },
     getPartial: function () { return read('sessionStorage', 'lq_partial'); },
-    track: track, getRook: getRook, setRook: setRook,
+    track: track, getRook: getRook, setRook: setRook, getFit: function () { return read('sessionStorage', 'lq_fit'); },
     consentRecord: consentRecord, CONSENT_TEXT: CONSENT_TEXT,
     validPhone: validPhone, validEmail: validEmail
   };

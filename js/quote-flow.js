@@ -18,6 +18,61 @@
   function write(store, key, val) { try { window[store].setItem(key, JSON.stringify(val)); } catch (e) {} }
   function drop(store, key) { try { window[store].removeItem(key); } catch (e) {} }
 
+  // ---------- privacy choice (the banner at the bottom of every page) ----------
+  // "Accept" or "Decline" is remembered in this browser. Declining stops the optional activity history
+  // (pages viewed, first visit) and clears what was kept. What a form needs to work is not affected.
+  var CHOICE_KEY = 'rl_privacy';
+  function choice() { var c = read('localStorage', CHOICE_KEY); return c && c.v ? c.v : ''; }
+  function declined() { return choice() === 'declined'; }
+  function setChoice(v) {
+    write('localStorage', CHOICE_KEY, { v: v, at: Date.now() });
+    if (v === 'declined') { drop('localStorage', 'lq_journey'); drop('localStorage', 'lq_visit'); }
+  }
+  function privacyBanner(force) {
+    if (!force && choice()) return;
+    if (document.getElementById('rl-privacy')) return;
+    if (!document.getElementById('rl-privacy-css')) {
+      var st = document.createElement('style');
+      st.id = 'rl-privacy-css';
+      st.textContent =
+        '.rl-privacy{position:fixed;left:20px;bottom:20px;z-index:60;max-width:420px;background:#fff;color:#55606F;border:1px solid #E6E9EF;border-radius:16px;box-shadow:0 18px 50px rgba(15,26,43,.18);padding:18px 20px;font:14px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;animation:rlpIn .35s ease both}' +
+        '.rl-privacy b{display:block;color:#0F1A2B;font-size:15px;margin-bottom:4px}' +
+        '.rl-privacy a{color:#0F1A2B;font-weight:600;border-bottom:1px solid #F2A541;text-decoration:none}' +
+        '.rl-privacy .rlp-b{display:flex;gap:10px;margin-top:14px}' +
+        '.rl-privacy button{flex:1;font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;border-radius:999px;padding:10px 16px;cursor:pointer}' +
+        '.rl-privacy .rlp-ok{background:#14263F;color:#fff;border:1px solid #14263F}.rl-privacy .rlp-ok:hover{background:#0F1A2B}' +
+        '.rl-privacy .rlp-no{background:#fff;color:#0F1A2B;border:1px solid #D5DAE2}.rl-privacy .rlp-no:hover{border-color:#0F1A2B}' +
+        '@keyframes rlpIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
+        '@media(max-width:820px){.rl-privacy{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:none;padding:16px}}' +
+        '@media(prefers-reduced-motion:reduce){.rl-privacy{animation:none}}';
+      document.head.appendChild(st);
+    }
+    var box = document.createElement('div');
+    box.id = 'rl-privacy';
+    box.className = 'rl-privacy';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Privacy notice');
+    box.innerHTML = '<b>Your privacy</b>We use cookies and similar technology to run this site, remember your progress, and understand which pages help people. Read our <a href="/privacy.html">Privacy Policy</a>.' +
+      '<div class="rlp-b"><button type="button" class="rlp-no">Decline</button><button type="button" class="rlp-ok">Accept</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button');
+      if (!b) return;
+      setChoice(b.className.indexOf('rlp-ok') > -1 ? 'accepted' : 'declined');
+      box.remove();
+    });
+    document.body.appendChild(box);
+  }
+  function startPrivacy() {
+    privacyBanner(false);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-privacy-choices]');
+      if (!a) return;
+      e.preventDefault();
+      privacyBanner(true);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startPrivacy); else startPrivacy();
+
   // ---------- UTM capture (latest campaign wins, kept for the visit) ----------
   function captureUtm() {
     var q = new URLSearchParams(location.search), found = {};
@@ -29,6 +84,7 @@
   // ---------- first visit: which site sent them and where they landed (kept 90 days in this browser) ----------
   var VISIT_DAYS = 90;
   function captureVisit() {
+    if (declined()) return;
     var v = read('localStorage', 'lq_visit');
     if (v && v.at && Date.now() - v.at < VISIT_DAYS * 86400000) return;
     var ref = '';
@@ -47,6 +103,7 @@
     return (read('localStorage', J_KEY) || []).filter(function (x) { return x && x.t > cutoff; });
   }
   function track(e, d) {
+    if (declined()) return;
     var j = getJourney(), last = j[j.length - 1];
     d = String(d || '').slice(0, 140);
     if (last && last.e === e && last.d === d && Date.now() - last.t < 3000) return; // ignore double clicks

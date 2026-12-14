@@ -1258,18 +1258,20 @@
   function taskBarHtml(taskId) {
     var t = tasks.find(function (x) { return x.id === taskId; });
     var q = queueFor(taskId), pos = q.ids.indexOf(taskId) + 1;
-    var back = '<a href="' + esc(q.back) + '" class="back tb-back">← ' + (q.back === '#/home' ? 'Home' : 'Tasks') + '</a>';
-    if (!t) return '<div class="taskbar">' + back + '<p class="muted">This task was removed.</p></div>';
+    var back = '<a href="' + esc(q.back) + '" class="tb-back" aria-label="Back to ' + (q.back === '#/home' ? 'dashboard' : 'tasks') + '" title="Back">←</a>';
+    if (!t) return '<div class="taskbar">' + back + '<span class="tb-meta">This task was removed.</span></div>';
     var prev = neighbor(taskId, -1), next = neighbor(taskId, 1), over = isOverdue(t);
+    var when = t.done_at ? 'Done' : over ? 'Overdue' : fmtTime(t.due_at);
     return '<div class="taskbar' + (t.done_at ? ' is-done' : over ? ' is-over' : '') + '">' + back +
-      '<div class="tb-task"><span class="tk-kind tk-' + esc(t.kind) + '">' + esc(TASK_KINDS[t.kind] || t.kind) + '</span>' +
-      '<div><b>' + esc(t.title) + '</b><small>' + (t.done_at ? 'Completed ' + esc(ago(t.done_at)) : esc((over ? 'Overdue · ' : 'Due ') + dueText(t.due_at))) +
-      ' · Task ' + pos + ' of ' + q.ids.length + '</small>' + (t.notes ? '<span class="tb-notes">' + esc(t.notes) + '</span>' : '') + '</div></div>' +
+      '<span class="tk-kind tk-' + esc(t.kind) + '">' + esc(TASK_KINDS[t.kind] || t.kind) + '</span>' +
+      '<b class="tb-title" title="' + esc(t.title) + '">' + esc(t.title) + '</b>' +
+      '<span class="tb-meta">' + esc(when) + '</span>' +
       '<div class="tb-acts">' +
-      '<button type="button" class="btn btn-ghost tb-arrow" data-tb="prev" aria-label="Previous task"' + (prev ? '' : ' disabled') + '>←</button>' +
-      '<button type="button" class="btn btn-ghost tb-arrow" data-tb="next" aria-label="Next task"' + (next ? '' : ' disabled') + '>→</button>' +
-      (t.done_at ? '<button type="button" class="btn btn-ghost" data-tb="reopen">Reopen</button>'
-        : '<button type="button" class="btn btn-primary" data-tb="done">✓ Complete task</button>') +
+      '<button type="button" class="tb-arrow" data-tb="prev" aria-label="Previous task"' + (prev ? '' : ' disabled') + '>‹</button>' +
+      '<span class="tb-pos">' + pos + '/' + q.ids.length + '</span>' +
+      '<button type="button" class="tb-arrow" data-tb="next" aria-label="Next task"' + (next ? '' : ' disabled') + '>›</button>' +
+      (t.done_at ? '<button type="button" class="tb-done tb-reopen" data-tb="reopen">Reopen</button>'
+        : '<button type="button" class="tb-done" data-tb="done">✓ Complete</button>') +
       '</div></div>';
   }
   function bindTaskBar(main, taskId, reload) {
@@ -1284,7 +1286,7 @@
         }
         if (!t) return;
         var done = act === 'done';
-        busy(b, true, done ? 'Saving…' : 'Reopening…');
+        busy(b, true, done ? 'Saving…' : '…');
         var r = await sb.rpc('task_set_done', { p_id: t.id, p_done: done });
         if (r.error) { busy(b, false); return toast(niceError(r.error), 'err'); }
         t.done_at = done ? new Date().toISOString() : null;

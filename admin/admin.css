@@ -735,19 +735,24 @@ select.pill{border-radius:4px;font-weight:600;min-height:32px;padding:5px 10px}
 /* ---------- working through tasks: clickable rows and the bar on the lead page ---------- */
 .task.is-link{cursor:pointer;border-radius:12px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
 .task.is-link:hover,.task.is-link:focus-visible{background:#F4F6F9}
-.taskbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid rgba(20,38,63,.08);border-left:4px solid var(--brand);border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(20,38,63,.07);position:sticky;top:8px;z-index:5}
-.taskbar.is-over{border-left-color:#C2412D}
-.taskbar.is-done{border-left-color:#2F8F5B}
-.taskbar .tb-back{margin:0}
-.tb-task{flex:1;min-width:220px;display:flex;align-items:flex-start;gap:10px}
-.tb-task b{display:block;color:var(--deep);font-size:17px}
-.tb-task small{display:block;color:var(--muted);font-size:13px}
-.taskbar.is-over .tb-task small{color:#A63D2F}
-.tb-notes{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:var(--body2);margin-top:4px}
-.tb-acts{display:flex;gap:8px;align-items:center}
-.tb-arrow{min-width:46px;padding:10px 0;font-size:18px}
-.tb-arrow:disabled{opacity:.4;cursor:default}
-@media (max-width:640px){.taskbar{position:static;border-radius:12px;gap:12px}.taskbar .tb-back{width:100%}.tb-task{min-width:0;flex-basis:100%}.tb-task b{font-size:16px}.tb-acts{width:100%}.tb-acts .btn-primary,.tb-acts [data-tb=reopen]{flex:1}}
+.taskbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(20,38,63,.08);border-radius:999px;padding:6px 6px 6px 8px;margin-bottom:18px;box-shadow:0 6px 18px rgba(20,38,63,.07);position:sticky;top:8px;z-index:5;min-height:52px}
+.tb-back{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--deep);text-decoration:none;font-weight:700;flex:none}
+.tb-back:hover{background:#F0F3F7}
+.taskbar .tk-kind{flex:none}
+.tb-title{flex:1;min-width:0;color:var(--deep);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-meta{flex:none;font-size:13px;color:var(--muted)}
+.taskbar.is-over .tb-meta{color:#A63D2F;font-weight:700}
+.taskbar.is-done .tb-meta{color:#2F8F5B;font-weight:700}
+.tb-acts{display:flex;align-items:center;gap:4px;flex:none}
+.tb-arrow{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--deep);font-size:24px;line-height:1;cursor:pointer;padding:0 0 3px}
+.tb-arrow:hover:not(:disabled){background:#F0F3F7}
+.tb-arrow:disabled{opacity:.3;cursor:default}
+.tb-pos{font-size:13px;color:var(--muted);min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.tb-done{margin-left:6px;height:40px;padding:0 18px;border-radius:999px;border:0;background:var(--deep);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.tb-done:hover{background:var(--brand)}
+.tb-reopen{background:#fff;color:var(--deep);box-shadow:inset 0 0 0 1.5px #CBD3DF}
+.tb-reopen:hover{background:#F4F6F9}
+@media (max-width:640px){.taskbar{flex-wrap:wrap;border-radius:16px;padding:8px 10px;top:0}.tb-title{flex-basis:calc(100% - 140px)}.tb-meta{display:none}.tb-acts{width:100%;justify-content:space-between}.tb-done{flex:1;margin-left:8px}}
 
 /* ---------- pre-call brief ---------- */
 .brief{border:1px solid rgba(36,64,106,.18);background:linear-gradient(180deg,#F6F9FE,#fff 70%)}

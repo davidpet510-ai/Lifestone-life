@@ -63,7 +63,7 @@ def head(title, desc, canonical, image, og_type, extra_ld, active='', css=()):
 {nav}
     </nav>
     <div class="r">
-      <a class="pill p-line" href="tel:+19542056233">(954) 205-6233</a>
+      <a class="pill p-line" href="tel:+17542000500">(754) 200-0500</a>
       <a class="pill p-rook" href="../start.html" data-ask-rook>{STAR}Ask Rook</a>
     </div>
   </div>
@@ -80,7 +80,7 @@ FOOT_TMPL = f'''</main>
     <div class="ft-top">
       <div><img src="../images/brand/rook-life-horizontal-primary.svg" width="140" height="32" alt="Rook Life"><p>Life insurance, figured out in minutes. 50+ years in business.</p></div>
       <nav class="ft-col" aria-label="Footer">{FOOTNAV}</nav>
-      <div class="ft-col"><p class="ft-h">Contact</p><a href="tel:+19542056233">(954) 205-6233</a><a href="mailto:policies@rooklife.com" style="overflow-wrap:anywhere">policies@rooklife.com</a><span>Mon–Fri 9–5 EST</span><span>2211 E Sample Rd, Suite 205<br>Lighthouse Point, FL 33064</span></div>
+      <div class="ft-col"><p class="ft-h">Contact</p><a href="tel:+17542000500">(754) 200-0500</a><a href="mailto:policies@rooklife.com" style="overflow-wrap:anywhere">policies@rooklife.com</a><span>Mon–Fri 9–5 EST</span><span>2211 E Sample Rd, Suite 205<br>Lighthouse Point, FL 33064</span></div>
     </div>
     <div class="ft-legal">
       <p>Rook Life is an independent, licensed life insurance agency based in Lighthouse Point, Florida. Insurance products are offered through licensed agents and issued by third-party insurance companies.</p>
@@ -90,7 +90,7 @@ FOOT_TMPL = f'''</main>
   </div>
 </footer>
 
-<div class="sticky"><a class="s1" href="tel:+19542056233">Call now</a><a class="s2 s-rook" href="../start.html" data-ask-rook>{STAR}Ask Rook</a></div>
+<div class="sticky"><a class="s1" href="tel:+17542000500">Call now</a><a class="s2 s-rook" href="../start.html" data-ask-rook>{STAR}Ask Rook</a></div>
 
 <script src="../js/site.js"></script>
 <script src="../js/quote-flow.js"></script>

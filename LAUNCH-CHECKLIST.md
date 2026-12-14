@@ -50,7 +50,7 @@ The growth plan (database, landing pages, SEO, reviews) is in `ROADMAP.md`.
   - **Each agent gets their own number** for their assigned leads. Numbers stay with the company when an agent leaves.
   - **Rule:** anyone from a Lifestone Life form is contacted from a Life number.
   - Business-texting (A2P 10DLC) registration for the Life number, under Lifestone Settlements Inc. d/b/a Lifestone Life Insurance.
-  - Send Claude the main number. Claude replaces (954) 205-6233, a coworker's number, everywhere on the site, and writes the greeting.
+  - Send Claude the main number. Claude replaces (754) 200-0500, a coworker's number, everywhere on the site, and writes the greeting.
 - [ ] **Quo + CRM connection.** In Quo go to Settings → API, generate a key named "Lifestone CRM", and add it in Netlify as `QUO_API_KEY` (marked secret). Claude then builds:
   - new website leads become Quo contacts with the company set to "Lifestone Life Insurance"
   - calls and texts on Life numbers log automatically on the matching lead, under the right agent

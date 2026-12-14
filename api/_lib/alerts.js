@@ -48,7 +48,10 @@ async function quo(path, payload) {
         body: JSON.stringify(payload)
       });
       if (res.ok) return true;
-      last = new Error('Quo HTTP ' + res.status);
+      // Keep Quo's short reason (no phone numbers or message text) so failures can be fixed.
+      let why = '';
+      try { const j = await res.json(); why = String(j.message || j.title || j.code || (j.errors && j.errors[0] && (j.errors[0].message || j.errors[0].code)) || '').replace(/\+?\d[\d\s().-]{6,}/g, '[number]').slice(0, 160); } catch (e) { /* not JSON */ }
+      last = new Error('Quo HTTP ' + res.status + ' on ' + path + (why ? ': ' + why : ''));
       if (res.status !== 404) break;   // only a missing endpoint is worth trying the other address
     } catch (e) { last = e; }
   }

@@ -617,6 +617,7 @@
     if (!me) return;
     var h = location.hash || '#/home';
     var m;
+    if ((m = h.match(/^#\/lead\/([0-9a-f-]{36})\/task\/([0-9a-f-]{36})$/i))) { markNav('tasks'); return showLead(m[1], { task: m[2] }); }
     if ((m = h.match(/^#\/lead\/([0-9a-f-]{36})$/i))) { markNav('leads'); return showLead(m[1]); }
     if (h === '#/leads') { markNav('leads'); return showLeads(); }
     if (h === '#/archive') { markNav('archive'); return showArchive(); }
@@ -1229,7 +1230,130 @@
   };
   var OUTCOME_TEXT = { no_answer: 'no answer', voicemail: 'left a voicemail', spoke: 'talked', appointment: 'set an appointment', bad_number: 'bad number', sent: 'sent', replied: 'they replied' };
 
-  // o: { quiet: redraw without the loading screen, composer: 'call' | 'text' | ... , ask: show "How did the call go?" }
+  // Is this lead's page (with or without a task bar) still the one on screen?
+  function onLead(id) { return location.hash === '#/lead/' + id || location.hash.indexOf('#/lead/' + id + '/task/') === 0; }
+  function currentTaskId() { var m = location.hash.match(/\/task\/([0-9a-f-]{36})$/i); return m ? m[1] : null; }
+
+  // ---------- working through tasks one lead at a time ----------
+  // Clicking a task opens its lead with a bar on top: the task, ← → to the previous/next task
+  // in the list you came from, and a button to complete it (which moves on to the next one).
+  var taskQueue = null;   // { ids: [...], back: '#/tasks' }
+  function queueFor(taskId) {
+    if (taskQueue && taskQueue.ids.indexOf(taskId) !== -1) return taskQueue;
+    var ids = myOpenTasks().filter(function (t) { return t.lead_id; }).sort(byDue).map(function (t) { return t.id; });
+    if (ids.indexOf(taskId) === -1) ids.unshift(taskId);
+    taskQueue = { ids: ids, back: '#/tasks' };
+    return taskQueue;
+  }
+  function taskHref(t) { return '#/lead/' + t.lead_id + '/task/' + t.id; }
+  function queueTask(id) { var t = tasks.find(function (x) { return x.id === id; }); return t && t.lead_id ? t : null; }
+  function neighbor(taskId, step, openOnly) {
+    var q = queueFor(taskId), i = q.ids.indexOf(taskId);
+    for (var k = i + step; k >= 0 && k < q.ids.length; k += step) {
+      var t = queueTask(q.ids[k]);
+      if (t && (!openOnly || !t.done_at)) return t;
+    }
+    return null;
+  }
+  function taskBarHtml(taskId) {
+    var t = tasks.find(function (x) { return x.id === taskId; });
+    var q = queueFor(taskId), pos = q.ids.indexOf(taskId) + 1;
+    var back = '<a href="' + esc(q.back) + '" class="back tb-back">← ' + (q.back === '#/home' ? 'Home' : 'Tasks') + '</a>';
+    if (!t) return '<div class="taskbar">' + back + '<p class="muted">This task was removed.</p></div>';
+    var prev = neighbor(taskId, -1), next = neighbor(taskId, 1), over = isOverdue(t);
+    return '<div class="taskbar' + (t.done_at ? ' is-done' : over ? ' is-over' : '') + '">' + back +
+      '<div class="tb-task"><span class="tk-kind tk-' + esc(t.kind) + '">' + esc(TASK_KINDS[t.kind] || t.kind) + '</span>' +
+      '<div><b>' + esc(t.title) + '</b><small>' + (t.done_at ? 'Completed ' + esc(ago(t.done_at)) : esc((over ? 'Overdue · ' : 'Due ') + dueText(t.due_at))) +
+      ' · Task ' + pos + ' of ' + q.ids.length + '</small>' + (t.notes ? '<span class="tb-notes">' + esc(t.notes) + '</span>' : '') + '</div></div>' +
+      '<div class="tb-acts">' +
+      '<button type="button" class="btn btn-ghost tb-arrow" data-tb="prev" aria-label="Previous task"' + (prev ? '' : ' disabled') + '>←</button>' +
+      '<button type="button" class="btn btn-ghost tb-arrow" data-tb="next" aria-label="Next task"' + (next ? '' : ' disabled') + '>→</button>' +
+      (t.done_at ? '<button type="button" class="btn btn-ghost" data-tb="reopen">Reopen</button>'
+        : '<button type="button" class="btn btn-primary" data-tb="done">✓ Complete task</button>') +
+      '</div></div>';
+  }
+  function bindTaskBar(main, taskId, reload) {
+    var t = tasks.find(function (x) { return x.id === taskId; });
+    $$('[data-tb]', main).forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var act = b.getAttribute('data-tb');
+        if (act === 'prev' || act === 'next') {
+          var n = neighbor(taskId, act === 'prev' ? -1 : 1);
+          if (n) location.hash = taskHref(n);
+          return;
+        }
+        if (!t) return;
+        var done = act === 'done';
+        busy(b, true, done ? 'Saving…' : 'Reopening…');
+        var r = await sb.rpc('task_set_done', { p_id: t.id, p_done: done });
+        if (r.error) { busy(b, false); return toast(niceError(r.error), 'err'); }
+        t.done_at = done ? new Date().toISOString() : null;
+        if (done && t.auto_step) await loadExtras().catch(function () {});   // picks up the next automatic call attempt (due later)
+        updateTaskBadge();
+        if (!done) { toast('Task reopened.', 'ok'); return reload(); }
+        var nx = neighbor(taskId, 1, true) || neighbor(taskId, -1, true);
+        if (nx) { toast('Done. On to the next one.', 'ok'); location.hash = taskHref(nx); }
+        else { toast('Done. That was the last task in this list.', 'ok'); location.hash = queueFor(taskId).back; }
+      });
+    });
+  }
+
+  // ---------- pre-call brief (written by AI from what's on the lead) ----------
+  // Kept for this browser tab only, and rewritten when the lead or its history changes.
+  function briefShell() {
+    return '<section class="panel span2 brief" id="brief" aria-live="polite"><div class="panel-head"><h2>Call brief</h2>' +
+      '<button type="button" class="ad-link-btn" id="brief-redo" hidden>Rewrite</button></div><div id="brief-body"></div></section>';
+  }
+  var briefPending = {};
+  async function loadBrief(main, l, events, force) {
+    var box = $('#brief-body', main), redo = $('#brief-redo', main);
+    if (!box) return;
+    var key = 'lq_brief_' + l.id, fp = (l.updated_at || '') + '|' + events.length;
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(key)); } catch (e) { cached = null; }
+    if (!force && cached && cached.fp === fp && cached.brief) return drawBrief(main, cached.brief, cached.at, l, events);
+    box.innerHTML = '<div class="brief-wait"><span></span><span></span><span></span><p>Reading the lead and writing a brief…</p></div>';
+    redo.hidden = true;
+    if (briefPending[l.id]) return;
+    briefPending[l.id] = true;
+    var out;
+    try {
+      var token = (await sb.auth.getSession()).data.session.access_token;
+      var res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ action: 'brief', leadId: l.id }) });
+      out = await res.json().catch(function () { return { ok: false }; });
+    } catch (e) { out = { ok: false }; }
+    briefPending[l.id] = false;
+    if (!onLead(l.id)) return;
+    var nowBox = $('#brief-body');
+    if (!nowBox) return;
+    if (!out.ok) {
+      nowBox.innerHTML = '<p class="muted">' + esc(out.error || 'Couldn’t write the brief just now.') + '</p>';
+      var rb = $('#brief-redo'); rb.hidden = false; rb.textContent = 'Try again';
+      rb.onclick = function () { loadBrief(document, l, events, true); };
+      return;
+    }
+    var at = Date.now();
+    try { sessionStorage.setItem(key, JSON.stringify({ fp: fp, brief: out.brief, at: at })); } catch (e) { /* storage full or blocked */ }
+    drawBrief(document, out.brief, at, l, events);
+  }
+  function drawBrief(root, b, at, l, events) {
+    var box = $('#brief-body', root), redo = $('#brief-redo', root);
+    if (!box) return;
+    box.innerHTML =
+      (b.headline ? '<p class="brief-head">' + esc(b.headline) + '</p>' : '') +
+      (b.summary ? '<p class="brief-sum">' + esc(b.summary) + '</p>' : '') +
+      '<div class="brief-cols">' +
+      (b.likely_fit ? '<div class="brief-fit"><p class="brief-lab">Likely starting point</p><p>' + esc(b.likely_fit) + '</p></div>' : '') +
+      (b.talk_about.length ? '<div><p class="brief-lab">Open with</p><ul class="brief-list">' + b.talk_about.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (b.watch_out.length ? '<div class="brief-watch"><p class="brief-lab">Watch out</p><ul class="brief-list">' + b.watch_out.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '</div><p class="brief-foot">Written by AI from this lead’s answers and history ' + esc(ago(new Date(at).toISOString())) + '. Double-check before quoting anything.</p>';
+    redo.hidden = false;
+    redo.textContent = 'Rewrite';
+    redo.onclick = function () { loadBrief(document, l, events, true); };
+  }
+
+  // o: { quiet: redraw without the loading screen, composer: 'call' | 'text' | ... , ask: show "How did the call go?",
+  //      task: a task id when working through tasks (shows the task bar) }
   async function showLead(id, o) {
     o = o || {};
     stopRefresh();
@@ -1249,7 +1373,7 @@
     if (!r.data) {
       return render('<div class="page"><a href="#/leads" class="back">← All leads</a><div class="empty"><p><b>Lead not found.</b></p><p class="muted">It may have been reassigned to someone else.</p></div></div>');
     }
-    if (location.hash !== '#/lead/' + id) return;   // they moved on while it loaded
+    if (!onLead(id)) return;   // they moved on while it loaded
     var l = r.data;
     var copy = leadById(id);
     if (copy) Object.keys(copy).forEach(function (k) { if (k in l) copy[k] = l[k]; });
@@ -1261,7 +1385,7 @@
       return x.id !== id && ((digits(l.phone).length >= 10 && digits(x.phone) === digits(l.phone)) || (l.email && x.email && x.email.toLowerCase() === l.email.toLowerCase()));
     });
     var d = l.details || {}, u = l.utm || {};
-    var reload = function (opt) { return showLead(id, Object.assign({ quiet: true }, opt || {})); };
+    var reload = function (opt) { return showLead(id, Object.assign({ quiet: true, task: o.task }, opt || {})); };
     var openStage = S.group(l.status) === 'inbox' || S.group(l.status) === 'working';
 
     // What they told Rook (the homepage coverage guide) and what Rook suggested.
@@ -1300,7 +1424,7 @@
     var ageUp = l.dob ? nextAgeUp(l.dob) : null;
     var ageUpDays = ageUp ? Math.round((ageUp - dayStart(new Date())) / 86400000) : null;
     var main = render('<div class="page">' +
-      '<a href="#/leads" class="back">← All leads</a>' +
+      (o.task ? taskBarHtml(o.task) : '<a href="#/leads" class="back">← All leads</a>') +
       '<div class="lead-head">' +
       '<div><h1>' + esc(fullName(l)) + '</h1>' +
       '<p class="muted">' + statusChip(l.status) + ' ' + tempDot(l.temperature) + ' <span>Received ' + esc(fmtDate(l.created_at)) + '</span></p>' +
@@ -1328,6 +1452,7 @@
       '</div>' +
 
       '<div class="lead-grid"><div class="lead-info">' +
+      briefShell() +
       '<section class="panel span2"><div class="panel-head"><h2>Policies</h2><button class="btn btn-ghost btn-sm" type="button" id="add-pol">Add policy</button></div>' +
       (pols.length ? '<ul class="pol-list">' + pols.map(policyCard).join('') + '</ul>'
         : '<p class="muted">No policies yet. When ' + esc(l.first_name) + ' applies, add the policy here to track underwriting, the premium and your commission.</p>') + '</section>' +
@@ -1400,13 +1525,13 @@
       btn.addEventListener('click', function () {
         // Let the phone app open, log the attempt, then ask how it went.
         sb.rpc('lead_log_contact', { p_lead: id, p_via: btn.getAttribute('data-contact') }).then(function () {
-          setTimeout(function () { if (location.hash === '#/lead/' + id) reload({ composer: 'call', ask: true }); }, 1500);
+          setTimeout(function () { if (onLead(id)) reload({ composer: 'call', ask: true }); }, 1500);
         });
       });
     });
     $$('[data-msg]', main).forEach(function (btn) {
       btn.addEventListener('click', function () {
-        messageModal(l, btn.getAttribute('data-msg'), function (via) { if (location.hash === '#/lead/' + id) reload({ composer: via }); });
+        messageModal(l, btn.getAttribute('data-msg'), function (via) { if (onLead(id)) reload({ composer: via }); });
       });
     });
     $('#l-edit', main).addEventListener('click', function () { detailsModal(l, reload); });
@@ -1419,6 +1544,8 @@
     });
     $('#add-task', main).addEventListener('click', function () { taskModal({ leadId: id, lead: l, onSave: reload }); });
     bindTasks($('.lead-tasks', main), reload);
+    if (o.task) bindTaskBar(main, o.task, reload);
+    loadBrief(main, l, events, false);
     bindFiles(main, id, files);
     bindComposer(main, l, o.composer, reload);
     if (histView.lead !== id) histView = { lead: id, filter: 'all', open: false };
@@ -1611,7 +1738,7 @@
     }
     if (problems.length) toast(problems.join(' · '), 'err');
     else toast(done === 1 ? 'File added.' : done + ' files added.', 'ok');
-    if (location.hash === '#/lead/' + leadId) showLead(leadId);
+    if (onLead(leadId)) showLead(leadId, { task: currentTaskId() });
   }
 
   async function downloadFile(f) {
@@ -1941,9 +2068,27 @@
   }
 
   function bindTasks(root, after) {
+    var openable = root && !root.classList.contains('lead-tasks');
     $$('li[data-task]', root).forEach(function (li) {
       var t = tasks.find(function (x) { return x.id === li.getAttribute('data-task'); });
       if (!t) return;
+      if (openable && t.lead_id) {
+        li.classList.add('is-link');
+        li.tabIndex = 0;
+        var open = function () {
+          // The arrows on the lead page step through this same list, in this order.
+          var ids = $$('li[data-task]', root).map(function (x) { return x.getAttribute('data-task'); })
+            .filter(function (tid) { var y = queueTask(tid); return y && (!y.done_at || tid === t.id); });
+          taskQueue = { ids: ids, back: location.hash === '#/home' || location.hash === '' ? '#/home' : '#/tasks' };
+          location.hash = taskHref(t);
+        };
+        li.addEventListener('click', function (e) {
+          if (e.target.closest('input, button, label, a[href^="tel:"]')) return;
+          e.preventDefault();   // the lead's name link opens the same task view
+          open();
+        });
+        li.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === li) open(); });
+      }
       $('[data-done]', li).addEventListener('change', async function (e) {
         var done = e.target.checked;
         li.classList.toggle('is-done', done);

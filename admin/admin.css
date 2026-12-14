@@ -500,6 +500,7 @@ div.fld > span:first-child{display:block}
  .lead-info,.lead-side{display:contents}
  .lead-grid .panel{margin:0}
  .lead-grid .lead-tasks{order:-1}
+ .lead-grid .brief{order:-2}
 }
 /* phones & tablets */
 @media (max-width:1060px){.tiles,.tiles-4{grid-template-columns:repeat(2,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.funnel{grid-template-columns:repeat(3,1fr)}.home-grid{grid-template-columns:1fr}.lead-grid{grid-template-columns:1fr}.invite{grid-template-columns:1fr 1fr}.invite .btn{grid-column:1/-1}}
@@ -730,3 +731,39 @@ select.pill{border-radius:4px;font-weight:600;min-height:32px;padding:5px 10px}
 @media (max-width:760px){.rook-qa{grid-template-columns:1fr}}
 .tk-auto{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#B26F0E;background:#FFF5E6;border:1px solid #F7D9A8;border-radius:999px;padding:0 7px;vertical-align:2px}
 .journey .j-tool span{color:#2F8F5B;font-weight:600}
+
+/* ---------- working through tasks: clickable rows and the bar on the lead page ---------- */
+.task.is-link{cursor:pointer;border-radius:12px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
+.task.is-link:hover,.task.is-link:focus-visible{background:#F4F6F9}
+.taskbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid rgba(20,38,63,.08);border-left:4px solid var(--brand);border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 10px 30px rgba(20,38,63,.07);position:sticky;top:8px;z-index:5}
+.taskbar.is-over{border-left-color:#C2412D}
+.taskbar.is-done{border-left-color:#2F8F5B}
+.taskbar .tb-back{margin:0}
+.tb-task{flex:1;min-width:220px;display:flex;align-items:flex-start;gap:10px}
+.tb-task b{display:block;color:var(--deep);font-size:17px}
+.tb-task small{display:block;color:var(--muted);font-size:13px}
+.taskbar.is-over .tb-task small{color:#A63D2F}
+.tb-notes{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:var(--body2);margin-top:4px}
+.tb-acts{display:flex;gap:8px;align-items:center}
+.tb-arrow{min-width:46px;padding:10px 0;font-size:18px}
+.tb-arrow:disabled{opacity:.4;cursor:default}
+@media (max-width:640px){.taskbar{position:static;border-radius:12px;gap:12px}.taskbar .tb-back{width:100%}.tb-task{min-width:0;flex-basis:100%}.tb-task b{font-size:16px}.tb-acts{width:100%}.tb-acts .btn-primary,.tb-acts [data-tb=reopen]{flex:1}}
+
+/* ---------- pre-call brief ---------- */
+.brief{border:1px solid rgba(36,64,106,.18);background:linear-gradient(180deg,#F6F9FE,#fff 70%)}
+.brief-head{font-size:18px;font-weight:700;color:var(--deep);margin:0 0 6px}
+.brief-sum{margin:0 0 14px;color:var(--body2)}
+.brief-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.brief-lab{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.brief-fit p:last-child{font-weight:700;color:var(--deep);margin:0}
+.brief-list{margin:0;padding-left:18px}
+.brief-list li{margin-bottom:4px}
+.brief-watch{grid-column:1/-1}
+.brief-watch .brief-lab{color:var(--goldd)}
+.brief-foot{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.brief-wait{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.brief-wait span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:bw 1s infinite ease-in-out}
+.brief-wait span:nth-child(2){animation-delay:.15s}.brief-wait span:nth-child(3){animation-delay:.3s}
+.brief-wait p{margin:0 0 0 6px}
+@keyframes bw{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.brief-wait span{animation:none}}

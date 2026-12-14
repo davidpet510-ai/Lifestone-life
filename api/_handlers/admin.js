@@ -6,13 +6,16 @@
  *   POST { action: 'notify-assign', leadId }           admins only: alerts the agent a lead was just assigned to
  *   POST { action: 'team-status' }                     admins only: who has finished setting up their account
  *   POST { action: 'resend-invite', userId }           admins only: emails a fresh set-your-password link
+ *   POST { action: 'brief', leadId }                   anyone who can see the lead: an AI pre-call brief
  *
  * POST calls must send the dashboard user's login token: Authorization: Bearer <token>.
- * The caller must be an active admin who finished two-step verification.
+ * The caller must be an active admin who finished two-step verification (for 'brief': any active
+ * team member with two-step verification who is the lead's agent, or an admin).
  */
 const C = require('../_lib/common.js');
 const db = require('../_lib/db.js');
 const alerts = require('../_lib/alerts.js');
+const briefs = require('../_lib/brief.js');
 
 exports.handler = async (event) => {
   try {
@@ -28,6 +31,7 @@ exports.handler = async (event) => {
     const session = await db.userFromToken(auth.replace(/^Bearer\s+/i, ''));
     if (!session) return C.json(401, { ok: false, error: 'Please sign in again' });
     const me = await db.getProfile(session.user.id);
+    if (body.action === 'brief') return await brief(body, me, session);
     if (!me || !me.active || me.role !== 'admin' || session.aal !== 'aal2') return C.json(403, { ok: false, error: 'Admins only' });
 
     if (body.action === 'invite') return await invite(body, me);
@@ -81,4 +85,20 @@ async function resendInvite(body, me) {
   await db.sendSetupLink(person.email, C.siteUrl() ? C.siteUrl() + '/admin/' : '');
   console.log('setup link resent', { by: me.id, to: person.id });
   return C.json(200, { ok: true });
+}
+
+// Pre-call brief. Only the lead's own agent or an admin can ask for it.
+async function brief(body, me, session) {
+  if (!me || !me.active || session.aal !== 'aal2') return C.json(403, { ok: false, error: 'Please sign in again' });
+  if (!C.UUID.test(String(body.leadId || ''))) return C.json(400, { ok: false, error: 'Bad lead' });
+  const lead = await db.getLead(body.leadId);
+  if (!lead || (me.role !== 'admin' && lead.assigned_to !== me.id)) return C.json(404, { ok: false, error: 'Lead not found' });
+  const events = await db.leadActivity(lead.id);
+  try {
+    const out = await briefs.write(lead, events);
+    return C.json(200, { ok: true, brief: out });
+  } catch (e) {
+    console.error('brief failed:', e.code || '', e.status || '', e.message);
+    return C.json(200, { ok: false, error: e.code === 'NOKEY' ? 'The AI key isn’t set up yet.' : 'Couldn’t write the brief just now. Try again in a minute.' });
+  }
 }

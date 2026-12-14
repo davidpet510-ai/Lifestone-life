@@ -43,6 +43,11 @@ async function getLead(id) {
   const rows = await rest('/leads?select=*&id=eq.' + encodeURIComponent(id), 'GET');
   return rows[0] || null;
 }
+// Contact attempts and stage changes for one lead, newest first. Note text is never read here.
+async function leadActivity(id) {
+  return rest('/lead_events?select=kind,created_at,meta&lead_id=eq.' + encodeURIComponent(id) +
+    '&kind=in.(contact,status,assigned)&order=created_at.desc&limit=40', 'GET');
+}
 async function addEvent(leadId, kind, body, meta, actor) {
   await rest('/lead_events', 'POST', { lead_id: leadId, kind, body: body || null, meta: meta || {}, actor: actor || null }, 'return=minimal');
 }
@@ -101,4 +106,4 @@ async function markReminded(ids) {
   await rest('/tasks?id=in.(' + ids.map(encodeURIComponent).join(',') + ')', 'PATCH', { reminded_at: new Date().toISOString() }, 'return=minimal');
 }
 
-module.exports = { tasksToRemind, markReminded, insertLead, updateLead, getLead, addEvent, getProfile, activeAdmins, updateProfile, userFromToken, inviteUser, authUsers, sendSetupLink };
+module.exports = { leadActivity, tasksToRemind, markReminded, insertLead, updateLead, getLead, addEvent, getProfile, activeAdmins, updateProfile, userFromToken, inviteUser, authUsers, sendSetupLink };

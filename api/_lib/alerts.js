@@ -3,7 +3,11 @@
  * channel is skipped. Alerts never block saving a lead, and never include health details.
  *
  *   Email (Resend):  RESEND_API_KEY, ALERT_FROM_EMAIL  e.g. "Rook Life Leads <leads@rooklife.com>"
- *   Text (Twilio):   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER  e.g. +19545550000
+ *   Text (Quo):      QUO_API_KEY, QUO_FROM_NUMBER  e.g. +17542000500 (texts come from that Quo number)
+ *   Text (Twilio):   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER  (used only if Quo isn't set up)
+ *   Slack:           SLACK_LEAD_WEBHOOK_URL  an incoming-webhook URL for the channel that gets new-lead posts
+ *
+ * New leads are also saved as contacts in Quo (QUO_API_KEY), so their name shows when they call or you call them.
  */
 const { siteUrl, digits } = require('./common.js');
 
@@ -30,10 +34,36 @@ async function sendEmail(to, subject, text, html) {
   if (!res.ok) throw new Error('Resend HTTP ' + res.status);
 }
 
+// Quo (formerly OpenPhone) public API. The key goes in the Authorization header as-is.
+const QUO_BASES = [process.env.QUO_API_BASE || 'https://api.openphone.com', 'https://api.quo.com'];
+async function quo(path, payload) {
+  const key = process.env.QUO_API_KEY;
+  if (!key) return null;
+  let last;
+  for (const base of QUO_BASES) {
+    try {
+      const res = await fetch(base.replace(/\/$/, '') + path, {
+        method: 'POST',
+        headers: { Authorization: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) return true;
+      last = new Error('Quo HTTP ' + res.status);
+      if (res.status !== 404) break;   // only a missing endpoint is worth trying the other address
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+
 async function sendSms(to, body) {
-  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN, from = process.env.TWILIO_FROM_NUMBER;
   const number = toE164(to);
-  if (!sid || !token || !from || !number) return;
+  if (!number) return;
+  if (process.env.QUO_API_KEY && process.env.QUO_FROM_NUMBER) {
+    await quo('/v1/messages', { content: body.slice(0, 1500), from: toE164(process.env.QUO_FROM_NUMBER), to: [number] });
+    return;
+  }
+  const sid = process.env.TWILIO_ACCOUNT_SID, token = process.env.TWILIO_AUTH_TOKEN, from = process.env.TWILIO_FROM_NUMBER;
+  if (!sid || !token || !from) return;
   const res = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(sid) + '/Messages.json', {
     method: 'POST',
     headers: { Authorization: 'Basic ' + Buffer.from(sid + ':' + token).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -79,9 +109,47 @@ async function notify(recipients, subject, intro, smsText, lead) {
   results.filter((x) => x.status === 'rejected').forEach((x) => console.error('alert failed:', x.reason && x.reason.message));
 }
 
+// One short line about what they want, for texts and Slack. Never health details.
+function leadLine(lead) {
+  const d = lead.details || {}, plans = d.plans || {};
+  const want = [money(lead.coverage) || lead.coverage_label, lead.coverage_type].filter(Boolean).join(' ');
+  const temp = { hot: 'HOT', warm: 'Warm', cold: 'Cold' }[lead.temperature] || '';
+  return [temp, lead.state, want, plans.timeline ? 'wants coverage ' + plans.timeline.toLowerCase() : ''].filter(Boolean).join(' · ');
+}
+
 function newLead(recipients, lead) {
   const who = lead.first_name + ' ' + String(lead.last_name || '').slice(0, 1) + '.';
-  return notify(recipients, 'New lead: ' + who, 'New lead from the website. Please call them soon.', 'Rook Life: new lead, ' + who + '.', lead);
+  const line = leadLine(lead);
+  return Promise.allSettled([
+    notify(recipients, 'New lead: ' + who, 'New lead from the website. Please call them soon.', 'Rook Life new lead: ' + who + (line ? ' (' + line + ')' : '') + '.', lead),
+    postSlack(lead, who, line),
+    saveQuoContact(lead)
+  ]);
+}
+
+// Posts the new lead to Slack as plain text, so the phone notification shows the details.
+async function postSlack(lead, who, line) {
+  const url = process.env.SLACK_LEAD_WEBHOOK_URL;
+  if (!url || !/^https:\/\/hooks\.slack\.com\//.test(url) && !process.env.SLACK_TEST) return;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'New lead: ' + who + (line ? ' · ' + line : '') + '\nOpen in the CRM: ' + leadLink(lead), unfurl_links: false })
+    });
+    if (!res.ok) throw new Error('Slack HTTP ' + res.status);
+  } catch (e) { console.error('slack alert failed:', e.message); }
+}
+
+// Adds the lead to Quo's contacts so calls and texts show their name.
+async function saveQuoContact(lead) {
+  const phone = toE164(lead.phone);
+  if (!process.env.QUO_API_KEY || !phone) return;
+  const fields = { firstName: lead.first_name, lastName: lead.last_name, company: 'Rook Life lead', phoneNumbers: [{ name: 'Mobile', value: phone }] };
+  if (lead.email) fields.emails = [{ name: 'Email', value: lead.email }];
+  try {
+    await quo('/v1/contacts', { defaultFields: fields, source: 'rooklife-website', externalId: lead.id });
+  } catch (e) { console.error('quo contact failed:', e.message); }
 }
 
 function assigned(agent, lead) {

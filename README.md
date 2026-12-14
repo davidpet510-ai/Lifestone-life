@@ -81,13 +81,16 @@ Vercel → your project → Settings → Environment Variables. Add each one for
 | `ANTHROPIC_API_KEY` | For Ask Rook | [platform.claude.com](https://platform.claude.com) → API Keys. Set a monthly spend limit there too |
 | `RESEND_API_KEY` | For email alerts | [resend.com](https://resend.com) → API Keys |
 | `ALERT_FROM_EMAIL` | For email alerts | e.g. `Rook Life Leads <leads@rooklife.com>` (domain verified in Resend) |
+| `QUO_API_KEY` | For text alerts and Quo contacts | Quo → Settings → API. New leads are saved as Quo contacts, and text alerts come from your Quo number |
+| `QUO_FROM_NUMBER` | For text alerts | The Quo number texts come from, e.g. `+17542000500` |
+| `SLACK_LEAD_WEBHOOK_URL` | For Slack lead posts | A Slack incoming-webhook URL for the channel that should get new leads |
 | `TWILIO_ACCOUNT_SID` | For text alerts | [twilio.com](https://twilio.com) console |
 | `TWILIO_AUTH_TOKEN` | For text alerts | Twilio console |
 | `TWILIO_FROM_NUMBER` | For text alerts | Your Twilio number, e.g. `+19545550000` |
 
 Each person picks email and/or text alerts on the dashboard's **Settings** page.
 
-Mark `SUPABASE_SERVICE_ROLE_KEY`, `LEAD_SIGNING_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY` and `TWILIO_AUTH_TOKEN` as **Sensitive** in Vercel. After adding or changing any variable, redeploy so the functions pick it up.
+Mark `SUPABASE_SERVICE_ROLE_KEY`, `LEAD_SIGNING_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY`, `QUO_API_KEY`, `SLACK_LEAD_WEBHOOK_URL`, `RESEND_API_KEY` and `TWILIO_AUTH_TOKEN` as **Sensitive** in Vercel. After adding or changing any variable, redeploy so the functions pick it up.
 
 Task reminders run every 15 minutes, which needs Vercel's Pro plan (Hobby only allows once a day).
 
